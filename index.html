@@ -520,6 +520,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
   .r-sub { overflow-wrap: anywhere; }
 }
 
+.capstone-cta { display:block; margin-top:18px; padding:16px; border:1px solid var(--p3); color:var(--p); text-decoration:none; line-height:1.6; background:var(--p0); }
+.capstone-cta span { display:block; font-size:.75rem; color:var(--p7); margin-top:6px; }
+.capstone-cta:hover,.capstone-cta:focus-visible { border-color:var(--p); background:var(--p1); }
 </style>
 </head>
 <body>
@@ -588,7 +591,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
         <div class="ch1-tagline">Senior CPE · CSU Sacramento · Graduating Fall 2026 · Open to Internships</div>
 
         <div class="ch1-bio">
-          I'm a senior Computer Engineering student at Sacramento State. For our <strong>Automated Hydroponic Greenhouse</strong> capstone, I designed four custom boards in KiCad around an STM32H753. My work covers schematic capture, component selection, layout, documentation, and lighting firmware in embedded C/C++. I taught myself KiCad over the summer, even though it felt out of my scope at first. The redesigned lighting board is fabricated. <strong>Assembly, testing, and hardware validation are next.</strong>
+          I'm a senior Computer Engineering student at Sacramento State. For our <strong>Automated Hydroponic Greenhouse</strong> capstone, I designed four custom boards in KiCad around an STM32H753. My work covers schematic capture, component selection, layout, documentation, and lighting firmware in embedded C/C++. I taught myself KiCad over the summer, even though it felt out of my scope at first. All four boards are fabricated. <strong>Assembly, testing, and hardware validation are next.</strong>
         </div>
 
         <div class="ch1-tags">
@@ -624,51 +627,12 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
             <div class="sig-body">
               <div class="sig-meta">Senior capstone · Spring to Fall 2026 · In progress</div>
               <div class="sig-title">Automated Hydroponic Greenhouse</div>
-              <div class="sig-desc">Team project at Sacramento State built around an STM32H753 and four custom boards. I designed all four in KiCad and wrote the lighting firmware. The redesigned lighting board is fabricated. Assembly and testing are next.</div>
+              <div class="sig-desc">Team project at Sacramento State built around an STM32H753 and four custom boards. I designed all four in KiCad and wrote the lighting firmware. All four boards are fabricated and awaiting assembly and testing.</div>
               <div class="sig-tags">
                 <span class="sig-tag">STM32</span><span class="sig-tag">PWM</span>
                 <span class="sig-tag">KiCad</span><span class="sig-tag">LTspice</span><span class="sig-tag">EasyEDA</span><span class="sig-tag">JLCPCB</span><span class="sig-tag">C</span>
               </div>
-              <details class="capstone-details" id="capstone">
-                <summary>Explore the four boards + current progress</summary>
-                <div class="capstone-copy">
-                  <h3>Four boards, one greenhouse</h3>
-                  <p>I handled schematic capture, component selection, layout, and documentation for all four boards.</p>
-                  <div class="board-grid">
-                    <figure>
-                      <img src="assets/capstone/brain-pcb.png" alt="KiCad 3D render of the controller board with a central microcontroller and connectors around its edges" width="1313" height="768" loading="lazy">
-                      <figcaption><strong>Controller (brain)</strong><br>4 layers, about 95.5 × 91 mm. USB D+/D- routing, SWD/UART debug headers, analog sensor filtering, DS18B20 temperature probe connections, an ILI9341 display connection, and PWM/pump output connectors.</figcaption>
-                    </figure>
-                    <figure>
-                      <img src="assets/capstone/power-pcb.png" alt="KiCad 3D render of the power distribution board with regulators, capacitors, fuses, and power connectors" width="1313" height="768" loading="lazy">
-                      <figcaption><strong>Power distribution</strong><br>4 layers, about 100 × 100 mm. Buck regulators for 3.3 V and 5 V rails, TVS input protection, per-branch fusing, and a MOSFET-switched channel with a gate driver. I simulated this circuitry in LTspice before building it.</figcaption>
-                    </figure>
-                    <figure>
-                      <img src="assets/capstone/light-pcb.png" alt="KiCad 3D render of the redesigned LED lighting board with PWM input and LED output connectors" width="1313" height="768" loading="lazy">
-                      <figcaption><strong>LED lighting</strong><br>2 layers, about 58 × 68 mm. Four PWM-controlled FQP30N06L MOSFET channels for 440 nm blue, 660 nm red, 850 nm near-infrared, and full-spectrum white LEDs. I also wrote the lighting firmware.</figcaption>
-                    </figure>
-                    <figure>
-                      <img src="assets/capstone/pump-pcb.png" alt="KiCad 3D render of the pump driver board with five repeated driver circuits and pump connectors" width="1313" height="768" loading="lazy">
-                      <figcaption><strong>Pump driver</strong><br>2 layers, about 138 × 85 mm. I laid out this board from a teammate's breadboard prototype.</figcaption>
-                    </figure>
-                  </div>
-                  <h3>Lighting profiles</h3>
-                  <p>I researched lighting schedules for 14 crops and turned them into blue, red, and near-infrared duty-cycle profiles across four growth stages.</p>
-                  <h3>From EasyEDA to KiCad</h3>
-                  <p>I designed the first lighting board in EasyEDA, had it fabricated through JLCPCB, and soldered it by hand. Our senior design showcase was in May 2026.</p>
-                  <p>Over the summer, I taught myself KiCad and used it to redesign and optimize the lighting board. It felt out of my scope at first. The new version is fabricated, with assembly and testing planned for the next few weeks.</p>
-                  <h3>Design review</h3>
-                  <p>I ran ERC and DRC during design review and used fabrication-oriented design rules. On the pump board, I used a dedicated power net class with 1.2 mm tracks and 0.25 mm clearance. I used wider traces and copper pours for power and switched loads. Hardware current and thermal validation is still pending.</p>
-                  <h3>What's next</h3>
-                  <ul>
-                    <li>Assemble the redesigned lighting board.</li>
-                    <li>Test the assembled hardware and lighting firmware.</li>
-                    <li>Validate hardware current and thermal behavior.</li>
-                  </ul>
-                  <div class="photo-placeholder"><strong>Photo placeholder: assembled lighting board</strong><br>Add a clear photo of the hand-soldered EasyEDA board. Add the KiCad version after assembly, with each revision labeled.</div>
-                  <div class="photo-placeholder"><strong>Photo placeholder: bench testing</strong><br>Add a bench setup photo and an oscilloscope or logic analyzer screenshot after testing. Include what was measured and the test conditions.</div>
-                </div>
-              </details>
+              <a class="capstone-cta" href="capstone.html">Explore the greenhouse case study →<span>System architecture · four boards · firmware · design process</span></a>
             </div>
             <a href="https://github.com/oudehm/seniorDesignPCB" class="sig-link" target="_blank" rel="noopener noreferrer" aria-label="Capstone GitHub repository">GH →</a>
           </div>
@@ -1138,6 +1102,13 @@ function switchChannel(n) {
     }
   }, 200);
 }
+
+function openLinkedChannel() {
+  const channel = ['about', 'projects', 'experience', 'toolkit'].indexOf(location.hash.slice(1)) + 1;
+  if (channel) switchChannel(channel);
+}
+window.addEventListener('hashchange', openLinkedChannel);
+openLinkedChannel();
 
 // Wire up desktop channel buttons
 document.querySelectorAll('.ch-btn').forEach(btn => {

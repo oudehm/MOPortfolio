@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hydroponic Greenhouse | Mariam Oudeh</title>
+<meta name="description" content="Mariam Oudeh, Computer Engineering senior at Sacramento State. Four custom KiCad boards, STM32H753 greenhouse control, and embedded lighting firmware. All four capstone boards are fabricated and awaiting assembly and testing. Hardware validation is pending.">
+<meta property="og:title" content="Automated Hydroponic Greenhouse | Mariam Oudeh">
+<meta property="og:description" content="Mariam Oudeh, Computer Engineering senior at Sacramento State. Four custom KiCad boards, STM32H753 greenhouse control, and embedded lighting firmware. All four capstone boards are fabricated and awaiting assembly and testing. Hardware validation is pending.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://mariamoudeh.dev/capstone.html">
+<meta property="og:url" content="https://mariamoudeh.dev/capstone.html">
+<meta property="og:site_name" content="Mariam Oudeh | M·O·SCOPE">
+<meta property="og:image" content="https://mariamoudeh.dev/assets/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mariam Oudeh's engineering portfolio, featuring KiCad renders of the four greenhouse boards">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mariam Oudeh | Embedded systems and PCB design">
+<meta name="twitter:description" content="Four custom KiCad boards, STM32 control, and embedded firmware. Explore the greenhouse capstone.">
+<meta name="twitter:image" content="https://mariamoudeh.dev/assets/social-preview.png">
+<meta name="theme-color" content="#1e1a16">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cellipse cx='32' cy='42' rx='13' ry='11' fill='%23d4829a'/%3E%3Cellipse cx='14' cy='28' rx='6' ry='7' transform='rotate(-20 14 28)' fill='%23d4829a'/%3E%3Cellipse cx='25' cy='22' rx='6' ry='7' transform='rotate(-7 25 22)' fill='%23d4829a'/%3E%3Cellipse cx='37' cy='22' rx='6' ry='7' transform='rotate(7 37 22)' fill='%23d4829a'/%3E%3Cellipse cx='49' cy='28' rx='6' ry='7' transform='rotate(20 49 28)' fill='%23d4829a'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<noscript><style>
+  .ch-content { opacity: 1 !important; pointer-events: all !important; display: flex !important; overflow: visible !important; }
+  html, body { height: auto; overflow: auto; }
+  .chassis, .screen { height: auto !important; overflow: visible !important; }
+  .chassis-body { display: block; }
+  .control-panel, .mobile-tabs, .mobile-probe { display: none !important; }
+  .signal-list, .log-list, .spec-grid { overflow: visible !important; }
+  .cursor, .cursor-ring { display: none !important; }
+</style></noscript>
+<style>
+
+/* ── Variables ── pink, but make it technical */
+:root {
+  --p:   #d4829a;
+  --p9:  rgba(212,130,154,0.9);
+  --p7:  rgba(212,130,154,0.7);
+  --p5:  rgba(212,130,154,0.5);
+  --p3:  rgba(212,130,154,0.35);
+  --p1:  rgba(212,130,154,0.12);
+  --p0:  rgba(212,130,154,0.05);
+  --pu:  #a98bc4;
+  --pu3: rgba(169,139,196,0.35);
+  --chassis:  #1e1a16;
+  --chassis2: #2a2520;
+  --chassis3: #141210;
+  --screen:   #05100a;
+  --btn-bg:   #1a1410;
+  --btn-bd:   #3a2e30;
+}
+
+/* ── Reset ── margin: 0 is a personality trait */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+body {
+  background: #0a0806;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'DM Mono', 'Courier New', monospace;
+  cursor: none;
+}
+
+@media (pointer: coarse) {
+  body { cursor: auto; }
+  .cursor, .cursor-ring { display: none !important; }
+}
+
+/* ── Paw cursor ── custom cursor because the default arrow was too normal */
+.cursor {
+  width: 28px; height: 28px;
+  position: fixed; pointer-events: none; z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: transform 0.12s ease;
+}
+.cursor svg { width: 100%; height: 100%; fill: var(--p); opacity: 0.8; }
+.cursor-ring {
+  width: 40px; height: 40px;
+  border: 1px solid var(--p);
+  border-radius: 50%;
+  position: fixed; pointer-events: none; z-index: 9998;
+  transition: transform 0.32s ease, opacity 0.2s;
+  transform: translate(-50%, -50%);
+  opacity: 0.2;
+}
+
+/* ── Chassis ── */
+.chassis {
+  width: min(98vw, 1280px);
+  height: min(96vh, 820px);
+  background: linear-gradient(180deg, var(--chassis2) 0%, var(--chassis) 60%, var(--chassis3) 100%);
+  border-radius: 8px;
+  padding: 14px 14px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow:
+    0 0 0 1px #3a3228,
+    0 12px 60px rgba(0,0,0,0.8),
+    inset 0 1px 0 rgba(255,255,255,0.04),
+    inset 0 -1px 0 rgba(0,0,0,0.4);
+}
+
+/* ── Brand strip ── */
+.chassis-brand {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 4px;
+  flex-shrink: 0;
+}
+.brand-name {
+  font-size: 1rem;
+  color: var(--p);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+.brand-model {
+  font-size: 0.72rem;
+  color: #4a3a40;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* ── Body ── */
+.chassis-body {
+  flex: 1;
+  display: flex;
+  gap: 12px;
+  min-height: 0;
+}
+
+/* ── BNC ports ── */
+.chassis-ports {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 6px;
+  flex-shrink: 0;
+}
+.ports-group { display: flex; gap: 10px; align-items: flex-end; }
+.port-wrap { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.port {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: #111008;
+  border: 1px solid #2a2018;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.6);
+}
+.port::after {
+  content: ''; width: 4px; height: 4px;
+  border-radius: 50%; background: #2a1818;
+}
+.port.ch1::after { background: var(--p5); box-shadow: 0 0 3px var(--p); }
+.port-lbl { font-size: 0.6rem; color: #3a2828; letter-spacing: 0.08em; text-transform: uppercase; }
+.chassis-serial { font-size: 0.64rem; color: #2a2020; letter-spacing: 0.12em; }
+
+/* ── Screen ── */
+.screen {
+  flex: 1;
+  background: var(--screen);
+  border-radius: 6px;
+  border: 2px solid #1a2a1e;
+  box-shadow:
+    inset 0 0 80px rgba(0,0,0,0.75),
+    inset 0 0 20px rgba(212,130,154,0.02),
+    0 0 0 1px #0a1a0e;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.screen-grid {
+  position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background-image:
+    linear-gradient(var(--p0) 1px, transparent 1px),
+    linear-gradient(90deg, var(--p0) 1px, transparent 1px);
+  background-size: 34px 34px;
+}
+.screen-grid-major {
+  position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background-image:
+    linear-gradient(rgba(212,130,154,0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(212,130,154,0.07) 1px, transparent 1px);
+  background-size: 170px 170px;
+}
+.screen-vignette {
+  position: absolute; inset: 0; pointer-events: none; z-index: 3;
+  box-shadow: inset 0 0 90px rgba(0,0,0,0.65);
+  border-radius: 4px;
+}
+
+/* Channel indicator strip */
+.ch-strip {
+  position: relative; z-index: 2;
+  display: flex;
+  padding: 6px 14px 5px;
+  border-bottom: 1px solid rgba(212,130,154,0.07);
+  flex-shrink: 0;
+  background: rgba(0,0,0,0.2);
+  gap: 0;
+}
+.ch-ind {
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--p3);
+  padding-right: 18px;
+  transition: color 0.3s;
+  white-space: nowrap;
+}
+.ch-ind.active { color: var(--p9); }
+
+/* Readout bar */
+.readouts {
+  position: relative; z-index: 2;
+  display: flex;
+  padding: 6px 14px;
+  border-top: 1px solid rgba(212,130,154,0.07);
+  flex-shrink: 0;
+  background: rgba(0,0,0,0.2);
+}
+.readout { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.readout + .readout { border-left: 1px solid rgba(212,130,154,0.06); padding-left: 14px; }
+.r-label { font-size: 0.65rem; color: var(--p3); letter-spacing: 0.14em; text-transform: uppercase; }
+.r-val   { font-size: 1.1rem; color: var(--p7); letter-spacing: 0.04em; }
+.r-sub   { font-size: 0.6rem; color: var(--p3); letter-spacing: 0.06em; }
+
+/* ── Channel content panels ── */
+.ch-content {
+  position: relative; z-index: 2;
+  flex: 1;
+  padding: 16px 20px 10px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+}
+.ch-content.active {
+  opacity: 1;
+  pointer-events: all;
+  display: flex;
+}
+
+/* Waveform row */
+.wave-row { flex-shrink: 0; height: 40px; }
+.wave-row svg { width: 100%; height: 100%; overflow: visible; }
+.wave-path {
+  fill: none;
+  stroke: var(--p7);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 2000;
+  stroke-dashoffset: 0;
+}
+.wave-path.drawing {
+  animation: drawWave 0.65s ease forwards;
+}
+@keyframes drawWave {
+  from { stroke-dashoffset: 2000; }
+  to   { stroke-dashoffset: 0; }
+}
+.wave-baseline {
+  fill: none;
+  stroke: rgba(212,130,154,0.07);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ── CH1. ID ── */
+.ch1-header { display: flex; align-items: center; gap: 16px; flex-shrink: 0; }
+.ch1-photo {
+  width: 66px; height: 66px; border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid var(--p3);
+  box-shadow: 0 0 16px rgba(212,130,154,0.12);
+  flex-shrink: 0;
+}
+.ch1-photo img { width: 100%; height: 100%; object-fit: cover; }
+.ch1-header-text { display: flex; flex-direction: column; gap: 2px; }
+.ch1-signal-label { font-size: 0.7rem; color: var(--p3); letter-spacing: 0.18em; text-transform: uppercase; }
+.ch1-name {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(2rem, 4vw, 3rem);
+  color: var(--p9);
+  line-height: 1.05;
+  font-style: italic;
+  text-shadow: 0 0 30px rgba(212,130,154,0.2);
+}
+.ch1-name span { display: block; font-style: normal; font-size: 0.65em; color: var(--p5); }
+.ch1-tagline { font-size: 0.82rem; color: var(--p5); letter-spacing: 0.1em; flex-shrink: 0; }
+.ch1-bio { font-size: 0.95rem; color: var(--p5); line-height: 1.85; flex-shrink: 0; }
+.ch1-bio strong { color: var(--p7); font-weight: 400; }
+.ch1-tags { display: flex; flex-wrap: wrap; gap: 6px; flex-shrink: 0; }
+.ch1-tag {
+  font-size: 0.72rem; padding: 3px 9px;
+  border: 1px solid var(--p3); color: var(--p5);
+  border-radius: 2px; letter-spacing: 0.08em;
+}
+
+/* ── CH2. SIGNAL ── */
+.ch-section-label { font-size: 0.7rem; color: var(--p3); letter-spacing: 0.18em; text-transform: uppercase; flex-shrink: 0; }
+
+.signal-list { display: flex; flex-direction: column; flex: 1; overflow-y: auto; }
+.signal-event {
+  display: flex; gap: 14px; align-items: flex-start;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(212,130,154,0.06);
+}
+.signal-event:last-child { border-bottom: none; }
+
+.sig-marker { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; padding-top: 4px; gap: 3px; width: 10px; }
+.sig-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--p3); border: 1px solid var(--p5); flex-shrink: 0; }
+.signal-event.featured .sig-dot { background: var(--p); box-shadow: 0 0 6px var(--p); }
+.sig-line { flex: 1; width: 1px; background: rgba(212,130,154,0.1); }
+
+.sig-body { flex: 1; }
+.sig-meta { font-size: 0.68rem; color: var(--p3); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 3px; }
+.signal-event.featured .sig-meta { color: var(--p5); }
+.sig-title { font-family: 'Playfair Display', Georgia, serif; font-size: 1.2rem; color: var(--p7); margin-bottom: 4px; font-style: italic; }
+.signal-event.featured .sig-title { color: var(--p9); }
+.sig-desc { font-size: 0.85rem; color: var(--p3); line-height: 1.7; margin-bottom: 6px; }
+.sig-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.sig-tag { font-size: 0.68rem; padding: 2px 7px; background: rgba(169,139,196,0.08); border: 1px solid var(--pu3); color: var(--pu); border-radius: 2px; letter-spacing: 0.05em; }
+.sig-link { font-size: 0.7rem; color: var(--p3); text-decoration: none; letter-spacing: 0.08em; transition: color 0.15s; margin-left: auto; white-space: nowrap; align-self: flex-start; padding-top: 3px; flex-shrink: 0; }
+.sig-link:hover { color: var(--p); }
+
+/* ── CH3. LOG ── */
+.log-list { display: flex; flex-direction: column; flex: 1; overflow-y: auto; }
+.log-entry { display: flex; gap: 16px; padding: 12px 0; border-bottom: 1px solid rgba(212,130,154,0.06); }
+.log-entry:last-child { border-bottom: none; }
+
+.log-tick { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 10px; padding-top: 4px; }
+.log-tick-mark { width: 1px; height: 18px; background: var(--p5); box-shadow: 0 0 4px var(--p3); }
+.log-tick-line { flex: 1; width: 1px; background: rgba(212,130,154,0.08); }
+
+.log-body { flex: 1; }
+.log-date { font-size: 0.68rem; color: var(--p5); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px; }
+.log-role { font-family: 'Playfair Display', Georgia, serif; font-size: 1.25rem; color: var(--p9); font-style: italic; margin-bottom: 3px; }
+.log-place { font-size: 0.74rem; color: var(--p); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; }
+.log-desc { font-size: 0.85rem; color: var(--p3); line-height: 1.75; }
+.log-desc strong { color: var(--p5); font-weight: 400; }
+.log-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.log-badge { font-size: 0.68rem; padding: 2px 7px; background: var(--p0); border: 1px solid rgba(212,130,154,0.15); color: var(--p3); border-radius: 2px; letter-spacing: 0.05em; }
+
+/* ── CH4. SPEC ── */
+.spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; flex: 1; overflow-y: auto; align-content: start; }
+.spec-group { display: flex; flex-direction: column; gap: 2px; }
+.spec-group-title { font-size: 0.7rem; color: var(--p); letter-spacing: 0.15em; text-transform: uppercase; padding-bottom: 6px; border-bottom: 1px solid rgba(212,130,154,0.15); margin-bottom: 4px; }
+.spec-row { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; }
+.spec-key { font-size: 0.74rem; color: var(--p3); flex-shrink: 0; letter-spacing: 0.04em; white-space: nowrap; }
+.spec-key::after { content: ':'; }
+.spec-val { font-size: 0.74rem; color: var(--p5); line-height: 1.5; }
+
+/* ── PROBE overlay ── */
+.probe-overlay {
+  position: absolute; inset: 0; z-index: 10;
+  background: rgba(5,16,10,0.94);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 18px;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.probe-overlay.open { opacity: 1; pointer-events: all; }
+.probe-overlay-title { font-size: 0.6rem; color: var(--p3); letter-spacing: 0.25em; text-transform: uppercase; }
+.probe-name {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 2rem; color: var(--p9); font-style: italic;
+  text-shadow: 0 0 20px rgba(212,130,154,0.2);
+}
+.probe-links { display: flex; flex-direction: column; gap: 7px; width: 230px; }
+.probe-link {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 9px 13px;
+  border: 1px solid var(--p3); border-radius: 3px;
+  text-decoration: none; color: var(--p5);
+  font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase;
+  background: var(--p0);
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+.probe-link:hover { border-color: var(--p7); color: var(--p9); background: var(--p1); }
+.probe-link-arrow { color: var(--p3); }
+.probe-link:hover .probe-link-arrow { color: var(--p7); }
+.probe-close {
+  font-size: 0.58rem; color: var(--p3); letter-spacing: 0.15em; text-transform: uppercase;
+  background: none; border: none; cursor: pointer; padding: 4px 10px;
+  font-family: 'DM Mono', monospace;
+  transition: color 0.15s;
+}
+.probe-close:hover { color: var(--p7); }
+
+/* ── Control panel ── */
+.control-panel {
+  width: 176px; flex-shrink: 0;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.ctrl-sect {
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(255,255,255,0.03);
+  border-radius: 5px; padding: 10px 9px;
+  display: flex; flex-direction: column; gap: 7px;
+}
+.ctrl-sect-lbl { font-size: 0.65rem; color: #4a3840; letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 2px; }
+
+.ch-btn {
+  background: var(--btn-bg); border: 1px solid var(--btn-bd);
+  border-radius: 3px; padding: 7px 9px; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  transition: border-color 0.15s, background 0.15s; text-align: left;
+}
+.ch-btn:hover { border-color: var(--p5); background: #211818; }
+.ch-btn.active { border-color: var(--p5); background: var(--p1); box-shadow: 0 0 6px rgba(212,130,154,0.08); }
+.ch-btn-info { display: flex; flex-direction: column; gap: 2px; }
+.ch-btn-ch { font-size: 0.72rem; color: #6a5060; letter-spacing: 0.08em; }
+.ch-btn.active .ch-btn-ch { color: var(--p); }
+.ch-btn-name { font-size: 0.68rem; color: #3a2830; letter-spacing: 0.06em; text-transform: uppercase; }
+.ch-btn.active .ch-btn-name { color: var(--p5); }
+.ch-led { width: 8px; height: 8px; border-radius: 50%; background: #1e1216; flex-shrink: 0; transition: background 0.15s, box-shadow 0.15s; }
+.ch-btn.active .ch-led { background: var(--p); box-shadow: 0 0 6px var(--p), 0 0 12px rgba(212,130,154,0.3); }
+
+.knobs-row { display: flex; justify-content: space-around; padding: 2px 0; }
+.knob-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.knob {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #4a3a38, #1e1614);
+  border: 1px solid #3a2a28;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.04);
+  position: relative;
+}
+.knob::after {
+  content: ''; position: absolute;
+  top: 5px; left: 50%; transform: translateX(-50%);
+  width: 2px; height: 8px; background: var(--p5); border-radius: 1px;
+}
+.knob-lbl { font-size: 0.58rem; color: #3a2828; letter-spacing: 0.07em; text-transform: uppercase; }
+
+.ctrl-spacer { flex: 1; }
+
+.probe-btn {
+  background: var(--p1); border: 1px solid var(--p3); border-radius: 4px;
+  padding: 11px 9px; cursor: pointer; text-align: center; width: 100%;
+  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+.probe-btn:hover { background: rgba(212,130,154,0.16); border-color: var(--p5); box-shadow: 0 0 12px rgba(212,130,154,0.12); }
+.probe-btn-label { display: block; font-size: 0.82rem; color: var(--p5); letter-spacing: 0.18em; text-transform: uppercase; font-family: 'DM Mono', monospace; }
+.probe-btn:hover .probe-btn-label { color: var(--p9); }
+.probe-btn-sub { display: block; font-size: 0.6rem; color: var(--p3); letter-spacing: 0.08em; margin-top: 3px; font-family: 'DM Mono', monospace; }
+
+/* ── Mobile ── */
+.mobile-tabs, .mobile-probe { display: none; }
+
+@media (max-width: 700px) {
+  html, body { overflow: auto; }
+
+  .chassis {
+    width: 100%; height: auto; min-height: 100vh;
+    border-radius: 0; padding: 10px 10px 68px; gap: 8px;
+  }
+  .chassis-body { flex-direction: column; gap: 8px; }
+  .screen { height: 70vh; min-height: 380px; }
+  .ch-content { overflow-y: auto; }
+  .control-panel { display: none; }
+  .chassis-ports { display: none; }
+
+  .mobile-tabs {
+    position: fixed; bottom: 0; left: 0; right: 0; height: 56px;
+    background: var(--chassis); border-top: 1px solid #3a2e30;
+    display: flex; z-index: 50;
+  }
+  .mobile-tab {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 2px;
+    background: none; border: none; cursor: pointer;
+    transition: background 0.15s; padding: 5px 0;
+  }
+  .mobile-tab:hover { background: rgba(212,130,154,0.05); }
+  .mobile-tab.active { background: rgba(212,130,154,0.08); }
+  .mobile-tab-ch { font-size: 0.52rem; color: var(--p3); letter-spacing: 0.1em; text-transform: uppercase; font-family: 'DM Mono', monospace; }
+  .mobile-tab.active .mobile-tab-ch { color: var(--p); }
+  .mobile-tab-name { font-size: 0.6rem; color: var(--p3); letter-spacing: 0.06em; text-transform: uppercase; font-family: 'DM Mono', monospace; }
+  .mobile-tab.active .mobile-tab-name { color: var(--p5); }
+  .mobile-tab-led { width: 4px; height: 4px; border-radius: 50%; background: transparent; margin-top: 1px; }
+  .mobile-tab.active .mobile-tab-led { background: var(--p); box-shadow: 0 0 4px var(--p); }
+
+  .mobile-probe {
+    position: fixed; bottom: 66px; right: 14px;
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--p1); border: 1px solid var(--p3);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; z-index: 51; font-size: 1rem;
+    transition: background 0.15s, box-shadow 0.15s;
+    color: var(--p5);
+  }
+  .mobile-probe:hover { background: rgba(212,130,154,0.18); box-shadow: 0 0 12px rgba(212,130,154,0.2); }
+}
+
+
+/* Readable text within the existing scope palette. */
+:root { --p9: #e6a5b9; --p7: #dfa0b4; --p5: #d49aaf; --p3: #b78d9c; }
+.brand-model, .ctrl-sect-lbl, .ch-btn-ch, .ch-btn-name,
+.knob-lbl, .port-lbl, .chassis-serial { color: #b78d9c; }
+.screen-vignette { box-shadow: inset 0 0 90px rgba(0,0,0,0.15); }
+.sig-body { min-width: 0; }
+.capstone-details { margin-top: 12px; color: var(--p7); font-size: 0.85rem; line-height: 1.7; }
+.capstone-details summary { cursor: pointer; color: var(--p9); padding: 8px 0; }
+.capstone-copy { display: grid; gap: 12px; padding-top: 10px; color: #edc9d5; }
+.capstone-copy p, .capstone-copy figcaption, .capstone-copy li { color: #edc9d5; }
+.capstone-copy h3 { font-size: 0.9rem; color: var(--p9); font-weight: 500; }
+.capstone-copy ul { padding-left: 20px; }
+.board-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.board-grid figure { min-width: 0; }
+.board-grid img { display: block; width: 100%; height: auto; border-radius: 3px; }
+.board-grid figcaption { padding-top: 8px; }
+.board-grid strong { color: var(--p9); font-weight: 500; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--p9); outline-offset: 3px; }
+@media (max-width: 700px) {
+  .board-grid { grid-template-columns: 1fr; }
+  .spec-grid { grid-template-columns: 1fr; }
+  .spec-row { flex-wrap: wrap; }
+  .signal-event { gap: 8px; }
+  .ch-strip { flex-wrap: wrap; row-gap: 4px; }
+  .readout { min-width: 0; }
+  .r-val { font-size: clamp(0.7rem, 3vw, 1.1rem); overflow-wrap: anywhere; }
+  .r-sub { overflow-wrap: anywhere; }
+}
+
+
+/* Portfolio reading and interaction refinements. */
+.ch-content { flex-shrink: 1; min-height: 0; }
+.signal-list, .log-list, .spec-grid { flex: none; overflow: visible; }
+.ch1-bio, .sig-desc, .log-desc, .spec-val, .capstone-copy { font-size: 1rem; line-height: 1.75; }
+.sig-title { font-size: 1.4rem; }
+a { color: var(--p9); text-underline-offset: 4px; }
+.featured-preview { display: grid; grid-template-columns: 150px minmax(0,1fr); gap: 18px; align-items: center; padding: 16px 0; border-block: 1px solid var(--p3); flex-shrink: 0; }
+.featured-preview img { width: 100%; height: auto; border-radius: 4px; display: block; }
+.featured-preview h2, .case-title { font-family: 'Playfair Display', Georgia, serif; color: var(--p9); font-size: 1.7rem; margin: 8px 0; }
+.featured-preview p { color: var(--p7); line-height: 1.6; }
+.action-row { display: flex; flex-wrap: wrap; gap: 12px 18px; margin-top: 12px; }
+.case-link { display: inline-block; padding: 10px 0; color: var(--p9); }
+.pwm-demo { color: var(--p9); }
+.pwm-demo input { width: 100%; accent-color: var(--p); }
+.pwm-demo output, .pwm-demo p { font-size: 0.75rem; line-height: 1.5; }
+.board-selectors { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.board-selectors a { padding: 8px 12px; border: 1px solid var(--p3); border-radius: 3px; }
+.board-grid { grid-template-columns: 1fr; }
+.board-grid figure { scroll-margin-top: 16px; }
+.board-grid figcaption { font-size: 1rem; }
+.board-zoom { display: block; cursor: zoom-in; }
+.board-zoom img { max-height: 360px; object-fit: contain; background: #24252c; }
+.image-dialog { margin: auto; width: min(96vw, 1400px); max-height: 95vh; padding: 14px; background: var(--chassis); border: 1px solid var(--p3); color: var(--p9); }
+.image-dialog::backdrop { background: rgba(0,0,0,.85); }
+.image-dialog img { display: block; width: 100%; height: auto; max-height: 78vh; object-fit: contain; }
+.image-dialog button { padding: 10px 16px; background: var(--btn-bg); color: var(--p9); border: 1px solid var(--p3); cursor: pointer; }
+.image-dialog p { padding-top: 10px; line-height: 1.5; }
+.probe-overlay { visibility: hidden; }
+.probe-overlay.open { visibility: visible; }
+body.case-study .ch-content { display: flex; opacity: 1; pointer-events: auto; }
+@media(max-width: 700px) {
+  body { display: block; }
+  .screen { height: auto; min-height: 75vh; overflow: visible; }
+  .ch-content { overflow: visible; }
+  .featured-preview { grid-template-columns: 1fr; }
+  .featured-preview img { max-height: 180px; object-fit: contain; }
+  .mobile-probe { width: auto; padding: 0 14px; border-radius: 22px; background: #2a2520; }
+  .chassis-body { flex: none; }
+  .sig-link { white-space: normal; font-size: .8rem; }
+  .screen-vignette { display: none; }
+  body.case-study .mobile-tabs { display: none; }
+  body.case-study .chassis { padding-bottom: 80px; }
+}
+@media(prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .cursor, .cursor-ring { display: none !important; }
+  body { cursor: auto; }
+  .wave-path { stroke-dashoffset: 0 !important; }
+}
+
+
+.board-dialog { width: min(94vw, 1100px); padding: 20px; border-radius: 6px; }
+.viewer-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+.viewer-header h2 { font-size: 1.05rem; font-weight: 500; }
+.model-stage { height: min(62vh, 650px); min-height: 250px; background: linear-gradient(#c8c7de, #717086); border-radius: 4px; overflow: hidden; }
+.model-stage model-viewer { display: block; width: 100%; height: 100%; --progress-bar-color: #e6a5b9; }
+.model-stage img { width: 100%; height: 100%; object-fit: contain; }
+.viewer-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.viewer-actions button:disabled { opacity: .45; cursor: default; }
+.board-dialog .viewer-help, .board-dialog .viewer-note { font-size: .8rem; color: #edc9d5; }
+.board-zoom { cursor: pointer; }
+@media(max-width: 700px) {
+ .board-dialog { padding: 12px; width: 96vw; max-height: 96dvh; }
+ .viewer-header h2 { font-size: .85rem; }
+ .model-stage { height: 48dvh; min-height: 220px; }
+ .viewer-actions button { padding: 10px; font-size: .8rem; }
+}
+
+/* Final reading, navigation, and print polish. */
+.skip-link { position: fixed; top: 8px; left: 8px; z-index: 10001; transform: translateY(-160%); padding: 12px 18px; color: #fff; background: #39252e; }
+.skip-link:focus { transform: none; }
+.screen:focus { outline: none; }
+.control-panel { overflow-y: auto; }
+a.ch1-tag { text-decoration: none; }
+a.ch1-tag:hover { color: #fff; border-color: var(--p9); }
+.spec-val a { text-decoration-thickness: 1px; }
+.spec-hint { color: var(--p7); font-size: .85rem; line-height: 1.65; }
+.evidence-links { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.evidence-links a { padding: 8px 0; }
+.capstone-copy h3[id], figure[id] { scroll-margin-top: 16px; }
+.probe-overlay { position: fixed; inset: 0; margin: auto; width: min(90vw, 440px); height: fit-content; max-height: 90dvh; overflow: auto; padding: 28px; border: 1px solid var(--p3); border-radius: 6px; background: #101914; }
+.probe-overlay:not([open]) { display: none; }
+.probe-overlay::backdrop { background: rgba(0,0,0,.8); }
+.probe-link, .probe-close, .viewer-actions button, .board-selectors a { min-height: 44px; }
+.view-presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.view-presets button { min-height: 44px; }
+.view-presets button[aria-pressed="true"] { background: #503440; border-color: var(--p9); color: #fff; }
+.print-contact { display: none; }
+@media(max-width: 480px) {
+ .brand-model { display: none; }
+ .ch-content { padding: 16px 14px; }
+ .ch1-tagline { letter-spacing: .04em; }
+ .sig-body, .log-body, .spec-val { overflow-wrap: anywhere; }
+ .ch-strip { gap: 6px 10px; }
+ .ch-ind { padding-right: 0; font-size: .65rem; }
+ .readouts { padding: 8px; }
+ .readout + .readout { padding-left: 6px; }
+ .r-label { font-size: .6rem; letter-spacing: .05em; }
+}
+@media(prefers-reduced-motion: reduce) {
+ .wave-path { stroke-dasharray: none !important; }
+}
+@media print {
+ @page { size: auto; margin: 16mm; }
+ html, body { display: block !important; width: auto !important; height: auto !important; overflow: visible !important; background: #fff !important; }
+ body { font-family: Georgia, serif; font-size: 11pt; cursor: auto; }
+ .chassis, .chassis-body, .screen, .ch-content, .signal-list, .log-list, .spec-grid { display: block !important; width: auto !important; height: auto !important; min-height: 0 !important; max-height: none !important; overflow: visible !important; margin: 0; padding: 0; background: none !important; border: 0; box-shadow: none !important; opacity: 1 !important; }
+ body * { color: #222 !important; text-shadow: none !important; }
+ .cursor, .cursor-ring, .screen-grid, .screen-grid-major, .screen-vignette, .wave-row, .control-panel, .mobile-tabs, .mobile-probe, .ch-strip, .readouts, .chassis-ports, .brand-model, .skip-link, dialog, .board-selectors, .viewer-help, .ch1-tags { display: none !important; }
+ .chassis-brand { padding: 0 0 12pt; }
+ .ch-content { margin-bottom: 24pt; }
+ .ch-section-label, .spec-group-title { font-size: 11pt; margin: 12pt 0 8pt; }
+ .ch1-bio, .sig-desc, .log-desc, .spec-val, .capstone-copy, .board-grid figcaption { font-size: 11pt; line-height: 1.5; }
+ .ch1-name, .case-title { font-size: 24pt; }
+ .ch1-name span { display: inline; font-size: inherit; }
+ .spec-group { display: block; }
+ .signal-event, .log-entry, .spec-group, figure, .featured-card { break-inside: avoid; margin: 12pt 0; }
+ .board-grid { display: block; }
+ .board-grid img { max-height: 65mm; object-fit: contain; background: none; }
+ .featured-card { display: flex; padding: 12pt; border: 1px solid #ccc; }
+ .featured-card img { max-width: 40mm; }
+ .capstone-copy h3 { break-after: avoid; }
+ a { color: #222 !important; text-decoration: underline; }
+ .print-contact { display: block; margin: 12pt 0; font-size: 10pt; }
+}
+
+
+/* Case study editorial structure, using the portfolio's existing palette. */
+.case-facts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:20px 0 8px; }
+.case-facts div,.decision-grid > div { padding:18px; border:1px solid var(--p3); background:var(--p0); }
+.case-facts strong,.case-facts span { display:block; }
+.case-facts strong { color:var(--p); font-size:.75rem; margin-bottom:8px; }
+.case-facts span { color:#dfc6cf; font-size:.85rem; line-height:1.6; }
+.case-section { padding:24px 0; border-top:1px solid var(--p3); scroll-margin-top:16px; }
+.case-section h2 { font-family:'Playfair Display',Georgia,serif; color:var(--p); font-size:1.5rem; line-height:1.35; margin-bottom:16px; }
+.case-section p + p { margin-top:14px; }
+.capstone-copy { color:#d8b9c4; }
+.case-note { font-size:.82rem; color:#b8a3ab; }
+.system-map { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:20px 0; }
+.system-map > div { border-left:2px solid var(--p); padding:14px; background:var(--p0); }
+.system-map span,.system-map strong { display:block; }
+.system-map span { color:var(--p); font-size:.7rem; letter-spacing:.1em; margin-bottom:10px; }
+.system-map p { font-size:.85rem; margin-top:10px; }
+.profile-flow { display:flex; flex-wrap:wrap; gap:8px; margin:20px 0; }
+.profile-flow span { padding:10px 12px; border:1px solid var(--p3); font-size:.8rem; }
+.profile-flow span:not(:last-child)::after { content:' →'; color:var(--p); }
+.case-timeline { padding-left:24px; }
+.case-timeline li { padding:0 0 22px 8px; }
+.case-timeline li::marker { color:var(--p); }
+.case-timeline strong { color:var(--p); }
+.case-timeline p { margin-top:8px; }
+.decision-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.decision-grid h3 { margin-bottom:10px; }
+.validation-table { overflow-x:auto; margin:20px 0; }
+.validation-table table { width:100%; border-collapse:collapse; font-size:.85rem; text-align:left; }
+.validation-table caption { text-align:left; color:var(--p); margin-bottom:12px; }
+.validation-table th,.validation-table td { padding:14px 10px; border-bottom:1px solid var(--p3); vertical-align:top; }
+.validation-table thead { color:var(--p); }
+a:focus-visible,button:focus-visible,input:focus-visible { outline:2px solid var(--p); outline-offset:4px; }
+@media(max-width:700px) { .case-facts,.system-map,.decision-grid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body class="case-study">
+<a class="skip-link" href="#screen">Skip to content</a>
+
+<!-- custom cursor. it is a paw. moving on. -->
+<div class="cursor" id="cursor">
+  <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="32" cy="42" rx="13" ry="11"/>
+    <ellipse cx="14" cy="28" rx="6" ry="7" transform="rotate(-20 14 28)"/>
+    <ellipse cx="25" cy="22" rx="6" ry="7" transform="rotate(-7 25 22)"/>
+    <ellipse cx="37" cy="22" rx="6" ry="7" transform="rotate(7 37 22)"/>
+    <ellipse cx="49" cy="28" rx="6" ry="7" transform="rotate(20 49 28)"/>
+  </svg>
+</div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<div class="chassis">
+
+  <!-- brand strip. the instrument is not real. the engineer is. -->
+  <div class="chassis-brand">
+    <div class="brand-name">M · O · SCOPE</div>
+    <div class="brand-model">MODEL CPE-2026 · 4CH · PINK PHOSPHOR</div>
+  </div>
+
+  <!-- chassis body. it is divs all the way down. -->
+  <div class="chassis-body">
+
+    <!-- screen. the phosphor glow is a lie. box-shadow did that. -->
+    <main class="screen" id="screen" tabindex="-1" aria-label="Portfolio content">
+      <div class="screen-grid"></div>
+      <div class="screen-grid-major"></div>
+      <div class="screen-vignette"></div>
+
+      <!-- channel indicator. tells you where you are. you are on a website. -->
+      <div class="ch-strip">
+        <span class="ch-ind" data-ch-ind="1">· CH1 ABOUT</span>
+        <span class="ch-ind active" data-ch-ind="2">▶ CH2 PROJECTS</span>
+        <span class="ch-ind" data-ch-ind="3">· CH3 EXPERIENCE</span>
+        <span class="ch-ind" data-ch-ind="4">· CH4 TOOLKIT</span>
+      </div>
+
+      <article class="ch-content active" id="caseContent" tabindex="0">
+        <a href="index.html#projects">← Back to projects</a>
+        <div class="ch-section-label">Senior capstone · Sacramento State · Spring to Fall 2026</div>
+        <h1 class="case-title">Automated Hydroponic Greenhouse</h1>
+        <p class="sig-desc">A team project built around an STM32H753 and four custom boards. I designed the boards and wrote the lighting firmware. All four boards have been fabricated and are awaiting assembly and testing. Hardware current and thermal validation is pending.</p>
+        <div class="case-facts" aria-label="Project at a glance">
+          <div><strong>My role</strong><span>PCB design + lighting firmware</span></div>
+          <div><strong>Scope</strong><span>4 custom boards · 14 crop profiles</span></div>
+          <div><strong>Current milestone</strong><span>All boards fabricated · assembly next</span></div>
+        </div>
+        <nav class="board-selectors" aria-label="Case study sections"><a href="#overview">Overview</a><a href="#architecture">System</a><a href="#boards">Boards</a><a href="#firmware">Firmware</a><a href="#design-process">Process</a><a href="#validation">Validation</a></nav>
+        <div class="capstone-copy">
+          <section class="case-section" id="overview">
+            <h2>01 / Bringing greenhouse control onto custom hardware</h2>
+            <p>The Automated Hydroponic Greenhouse is our senior capstone at Sacramento State. The system brings sensing, lighting, pump control, and a display together around an STM32H753 microcontroller.</p>
+            <p>My contribution spans schematic capture, component selection, PCB layout, and documentation for four boards, along with embedded C/C++ lighting firmware. The pump board builds on a teammate’s breadboard prototype; my work translated that circuit into a PCB.</p>
+            <p>The engineering work connects two scales: low-voltage sensing and control at the microcontroller, and the hardware that switches the greenhouse’s lights and pumps.</p>
+          </section>
+          <section class="case-section" id="architecture">
+            <h2>02 / Four boards, distinct responsibilities</h2>
+            <p>The controller connects the system’s inputs and outputs. Power distribution provides regulated rails and protection, while dedicated driver boards handle lighting and pump loads.</p>
+            <div class="system-map" aria-label="Functional system overview">
+              <div><span>POWER</span><strong>Power distribution</strong><p>3.3 V and 5 V rails · input protection · branch fusing</p></div>
+              <div><span>CONTROL</span><strong>STM32H753 controller</strong><p>Sensor inputs · display connection · PWM and pump outputs</p></div>
+              <div><span>OUTPUT</span><strong>Lighting + pump drivers</strong><p>Four LED channels · dedicated pump switching circuitry</p></div>
+            </div>
+            <p class="case-note">Functional overview of the board responsibilities; the PCB repository contains the detailed electrical connections.</p>
+          </section>
+          <section class="case-section" aria-labelledby="boards">
+            <h2 id="boards">03 / Inside the boards</h2>
+            <p>Select a render to rotate, zoom, or flip the board in the 3D explorer.</p>
+            <nav class="board-selectors" aria-label="Jump to a board"><a href="#board-brain">Controller</a><a href="#board-power">Power</a><a href="#board-light">Lighting</a><a href="#board-pump">Pumps</a></nav>
+                  <div class="board-grid">
+                    <figure id="board-brain">
+                      <a class="board-zoom" href="assets/capstone/brain-pcb.png" data-board="brain" aria-label="Explore the brain board in 3D"><img src="assets/capstone/brain-pcb.png" alt="KiCad 3D render of the controller board with a central microcontroller and connectors around its edges" width="1313" height="768" loading="lazy" decoding="async"></a>
+                      <figcaption><strong>Controller (brain)</strong><br>4 layers, about 95.5 × 91 mm. USB D+/D- routing, SWD/UART debug headers, analog sensor filtering, DS18B20 temperature probe connections, an ILI9341 display connection, and PWM/pump output connectors.</figcaption>
+                    </figure>
+                    <figure id="board-power">
+                      <a class="board-zoom" href="assets/capstone/power-pcb.png" data-board="power" aria-label="Explore the power board in 3D"><img src="assets/capstone/power-pcb.png" alt="KiCad 3D render of the power distribution board with regulators, capacitors, fuses, and power connectors" width="1313" height="768" loading="lazy" decoding="async"></a>
+                      <figcaption><strong>Power distribution</strong><br>4 layers, about 100 × 100 mm. Buck regulators for 3.3 V and 5 V rails, TVS input protection, per-branch fusing, and a MOSFET-switched channel with a gate driver. I simulated this circuitry in LTspice before building it.</figcaption>
+                    </figure>
+                    <figure id="board-light">
+                      <a class="board-zoom" href="assets/capstone/light-pcb.png" data-board="light" aria-label="Explore the light board in 3D"><img src="assets/capstone/light-pcb.png" alt="KiCad 3D render of the redesigned LED lighting board with PWM input and LED output connectors" width="1313" height="768" loading="lazy" decoding="async"></a>
+                      <figcaption><strong>LED lighting</strong><br>2 layers, about 58 × 68 mm. Four PWM-controlled FQP30N06L MOSFET channels for 440 nm blue, 660 nm red, 850 nm near-infrared, and full-spectrum white LEDs.</figcaption>
+                    </figure>
+                    <figure id="board-pump">
+                      <a class="board-zoom" href="assets/capstone/pump-pcb.png" data-board="pump" aria-label="Explore the pump board in 3D"><img src="assets/capstone/pump-pcb.png" alt="KiCad 3D render of the pump driver board with five repeated driver circuits and pump connectors" width="1313" height="768" loading="lazy" decoding="async"></a>
+                      <figcaption><strong>Pump driver</strong><br>2 layers, about 138 × 85 mm. I laid out this board from a teammate's breadboard prototype.</figcaption>
+                    </figure>
+                  </div>
+          </section>
+          <section class="case-section" id="firmware">
+            <h2>04 / Turning crop research into lighting profiles</h2>
+            <p>I researched lighting schedules for 14 crops and translated them into blue, red, and near-infrared duty-cycle profiles across four growth stages. The firmware expresses those profiles as control settings for the lighting hardware.</p>
+            <div class="profile-flow"><span>Crop selection</span><span>Growth stage</span><span>Channel duty cycles</span><span>PWM lighting outputs</span></div>
+            <p>The board provides four independently switched channels: 440 nm blue, 660 nm red, 850 nm near-infrared, and full-spectrum white. The crop-profile research covers the blue, red, and near-infrared channels.</p>
+            <p class="case-note">The PWM control in the side panel illustrates duty cycle. It is an educational waveform, not a live measurement from the greenhouse.</p>
+            <p>Next, the assembled hardware and firmware need to be tested together. Profile implementation is complete work to show here; measured lighting behavior and plant-growth results are still to come.</p>
+          </section>
+          <section class="case-section" id="design-process">
+            <h2>05 / From a first board to a four-board system</h2>
+            <ol class="case-timeline">
+              <li><strong>First lighting revision · Spring 2026</strong><p>I designed the original lighting board in EasyEDA, had it fabricated through JLCPCB, and soldered it by hand. Our senior design showcase took place in May 2026.</p></li>
+              <li><strong>Learning KiCad · Summer 2026</strong><p>I taught myself KiCad and used it to redesign the lighting board. That work expanded into the controller, power distribution, and pump driver boards.</p></li>
+              <li><strong>Design review and fabrication</strong><p>I ran ERC and DRC during review, used fabrication-oriented design rules, and documented the boards. All four boards are now fabricated.</p></li>
+              <li><strong>Next milestone · Assembly and testing</strong><p>The next step is to assemble the boards and validate the electrical behavior before evaluating the integrated system.</p></li>
+            </ol>
+          </section>
+          <section class="case-section" id="design-review">
+            <h2>06 / Design decisions that need bench evidence</h2>
+            <div class="decision-grid">
+              <div><h3>Power and switched loads</h3><p>I used wider traces and copper pours for power paths. On the pump board, a dedicated power net class uses 1.2 mm tracks and 0.25 mm clearance. Current and temperature measurements are still needed to validate the physical hardware.</p></div>
+              <div><h3>Protection and regulation</h3><p>The power board includes buck regulators, TVS input protection, and per-branch fusing. I simulated its circuitry in LTspice before building it; the assembled board still needs electrical validation.</p></div>
+              <div><h3>Access for bring-up</h3><p>The controller includes SWD and UART debug headers, alongside USB routing and sensor connections. These interfaces provide access for programming and investigating behavior during bring-up.</p></div>
+              <div><h3>From prototype to layout</h3><p>The pump driver began as a teammate’s breadboard circuit. Turning it into a board brought connector placement, routing, and power-path rules into the implementation.</p></div>
+            </div>
+          </section>
+          <section class="case-section" id="validation">
+            <h2>07 / Current results and validation plan</h2>
+            <p>Delivered so far: four custom PCB designs, fabricated boards, lighting firmware, and crop duty-cycle profiles. All four boards are awaiting assembly and testing. Hardware current and thermal validation is pending.</p>
+            <div class="validation-table"><table>
+              <caption>Planned checks after assembly</caption>
+              <thead><tr><th scope="col">Area</th><th scope="col">What to verify</th><th scope="col">Evidence to capture</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Power</th><td>Regulated rails and behavior under load</td><td>Voltage and current readings with load conditions</td></tr>
+                <tr><th scope="row">Lighting</th><td>PWM outputs and response to profile settings</td><td>Scope traces labeled with channel and duty cycle</td></tr>
+                <tr><th scope="row">Pumps</th><td>Driver switching with connected loads</td><td>Switching observations and current measurements</td></tr>
+                <tr><th scope="row">Thermal behavior</th><td>Temperature rise during sustained operation</td><td>Temperatures, ambient conditions, and run duration</td></tr>
+                <tr><th scope="row">Integration</th><td>Boards and firmware operating together</td><td>Documented setup and repeatable test results</td></tr>
+              </tbody>
+            </table></div>
+            <p>This project has taken me from a hand-soldered lighting board to designing a complete set of custom boards. The next phase turns those designs into measured hardware results.</p>
+          </section>
+                </div><a class="case-link" href="https://github.com/oudehm/seniorDesignPCB" target="_blank" rel="noopener noreferrer">View project on GitHub →</a>
+      </article>
+      <!-- readout bar. updates on channel switch. small joy. -->
+      <div class="readouts">
+        <div class="readout">
+          <div class="r-label">BOARDS</div>
+          <div class="r-val" id="r1">4</div>
+          <div class="r-sub" id="r1s">custom PCBs</div>
+        </div>
+        <div class="readout">
+          <div class="r-label">MCU</div>
+          <div class="r-val" id="r2">STM32</div>
+          <div class="r-sub" id="r2s">H753</div>
+        </div>
+        <div class="readout">
+          <div class="r-label">DESIGN</div>
+          <div class="r-val" id="r3">KiCad</div>
+          <div class="r-sub" id="r3s">four boards</div>
+        </div>
+        <div class="readout">
+          <div class="r-label">STATUS</div>
+          <div class="r-val" id="r4" style="color:var(--p)">NEXT</div>
+          <div class="r-sub" id="r4s">assembly + testing</div>
+        </div>
+      </div>
+
+      <!-- probe overlay. this is the contact section. the hexagon opens it. -->
+      <dialog class="probe-overlay" id="probeOverlay" aria-label="Contact Mariam">
+        <div class="probe-overlay-title">⬡ PROBE CONNECTION ESTABLISHED</div>
+        <div class="probe-name">Mariam Oudeh</div>
+        <div class="probe-links">
+          <a href="mailto:m3oudeh@gmail.com" class="probe-link">
+            <span>Email</span><span class="probe-link-arrow">→</span>
+          </a>
+          <a href="https://www.linkedin.com/in/mariam-oudeh/" class="probe-link" target="_blank" rel="noopener noreferrer">
+            <span>LinkedIn</span><span class="probe-link-arrow">→</span>
+          </a>
+          <a href="https://github.com/oudehm" class="probe-link" target="_blank" rel="noopener noreferrer">
+            <span>GitHub</span><span class="probe-link-arrow">→</span>
+          </a>
+          <a href="Mariam_Oudeh_Resume.pdf?v=2026-10-17" class="probe-link" target="_blank" rel="noopener noreferrer">
+            <span>Resume</span><span class="probe-link-arrow">↓</span>
+          </a>
+        </div>
+        <button class="probe-close" id="probeClose">[ CLOSE CONTACT ]</button>
+      </dialog>
+
+    </main><!-- /screen -->
+
+    <!-- control panel. the knobs are decorative. do not ask about the knobs. -->
+    <div class="control-panel">
+      <div class="ctrl-sect">
+        <div class="ctrl-sect-lbl">Channels</div>
+        <button class="ch-btn" data-ch="1">
+          <div class="ch-btn-info">
+            <div class="ch-btn-ch">CH 1</div>
+            <div class="ch-btn-name">ABOUT</div>
+          </div>
+          <div class="ch-led"></div>
+        </button>
+        <button class="ch-btn active" data-ch="2">
+          <div class="ch-btn-info">
+            <div class="ch-btn-ch">CH 2</div>
+            <div class="ch-btn-name">PROJECTS</div>
+          </div>
+          <div class="ch-led"></div>
+        </button>
+        <button class="ch-btn" data-ch="3">
+          <div class="ch-btn-info">
+            <div class="ch-btn-ch">CH 3</div>
+            <div class="ch-btn-name">EXPERIENCE</div>
+          </div>
+          <div class="ch-led"></div>
+        </button>
+        <button class="ch-btn" data-ch="4">
+          <div class="ch-btn-info">
+            <div class="ch-btn-ch">CH 4</div>
+            <div class="ch-btn-name">TOOLKIT</div>
+          </div>
+          <div class="ch-led"></div>
+        </button>
+      </div>
+
+      <div class="ctrl-sect">
+        <div class="ctrl-sect-lbl">Timebase</div>
+        <div class="knobs-row">
+          <div class="knob-wrap">
+            <div class="knob"></div>
+            <div class="knob-lbl">SEC/DIV</div>
+          </div>
+          <div class="knob-wrap">
+            <div class="knob"></div>
+            <div class="knob-lbl">V/DIV</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ctrl-sect pwm-demo">
+        <label class="ctrl-sect-lbl" for="pwmDuty">Illustrative PWM</label>
+        <svg viewBox="0 0 140 44" role="img" aria-label="Illustrative PWM waveform"><path id="pwmWave" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        <input id="pwmDuty" type="range" min="0" max="100" value="50" aria-describedby="pwmNote">
+        <output id="pwmOutput" for="pwmDuty">50% duty cycle</output>
+        <p id="pwmNote">Interactive illustration. Not a hardware measurement.</p>
+      </div>
+      <div class="ctrl-spacer"></div>
+
+      <div class="ctrl-sect">
+        <button class="probe-btn" id="probeBtn">
+          <span class="probe-btn-label">⬡ PROBE · Contact</span>
+          <span class="probe-btn-sub">connect · contact</span>
+        </button>
+      </div>
+    </div><!-- /control-panel. the knob situation remains unresolved. -->
+
+  </div><!-- /chassis-body -->
+
+  <!-- BNC ports. decorative. the serial number is her name. -->
+  <div class="chassis-ports">
+    <div class="ports-group">
+      <div class="port-wrap"><div class="port ch1"></div><div class="port-lbl">CH1</div></div>
+      <div class="port-wrap"><div class="port"></div><div class="port-lbl">CH2</div></div>
+      <div class="port-wrap"><div class="port"></div><div class="port-lbl">CH3</div></div>
+      <div class="port-wrap"><div class="port"></div><div class="port-lbl">CH4</div></div>
+      <div class="port-wrap"><div class="port" style="border-color:#2a2820"></div><div class="port-lbl">EXT</div></div>
+    </div>
+    <div class="chassis-serial">SN: M.OUDEH-CPE2026 · SACRAMENTO CA</div>
+  </div>
+
+<div class="print-contact">Mariam Oudeh · <a href="mailto:m3oudeh@gmail.com">m3oudeh@gmail.com</a><br>mariamoudeh.dev · github.com/oudehm · linkedin.com/in/mariam-oudeh</div>
+</div><!-- /chassis. thanks for reading the source. -->
+
+<!-- mobile tab bar. for when the oscilloscope does not fit in your pocket. -->
+<div class="mobile-tabs" id="mobileTabs">
+  <button class="mobile-tab active" data-ch="1">
+    <div class="mobile-tab-ch">CH1</div>
+    <div class="mobile-tab-name">ABOUT</div>
+    <div class="mobile-tab-led"></div>
+  </button>
+  <button class="mobile-tab" data-ch="2">
+    <div class="mobile-tab-ch">CH2</div>
+    <div class="mobile-tab-name">PROJECTS</div>
+    <div class="mobile-tab-led"></div>
+  </button>
+  <button class="mobile-tab" data-ch="3">
+    <div class="mobile-tab-ch">CH3</div>
+    <div class="mobile-tab-name">EXPERIENCE</div>
+    <div class="mobile-tab-led"></div>
+  </button>
+  <button class="mobile-tab" data-ch="4">
+    <div class="mobile-tab-ch">CH4</div>
+    <div class="mobile-tab-name">TOOLKIT</div>
+    <div class="mobile-tab-led"></div>
+  </button>
+</div>
+<button class="mobile-probe" id="mobileProbBtn" aria-label="Contact">⬡ Contact</button>
+
+<dialog class="image-dialog board-dialog" id="imageDialog" aria-labelledby="boardViewerTitle">
+  <div class="viewer-header"><h2 id="boardViewerTitle">Board explorer</h2><button type="button" id="closeBoardViewer">Close ✕</button></div>
+  <div id="modelStage" class="model-stage"></div>
+  <p id="modelStatus" role="status" aria-live="polite">Loading 3D board…</p>
+  <div class="view-presets" role="group" aria-label="Board viewing angle"><button type="button" data-view="top" aria-pressed="false" disabled>Top</button><button type="button" data-view="bottom" aria-pressed="false" disabled>Bottom</button><button type="button" data-view="angled" aria-pressed="true" disabled>Angled</button></div>
+  <div class="viewer-actions"><button type="button" id="resetBoardView">Reset view</button><button type="button" id="flipBoardView">Flip board</button><button type="button" id="showBoardRender">View original render</button></div>
+  <p class="viewer-help">Drag to rotate. Scroll or pinch to zoom. Arrow keys rotate when the model is focused.</p>
+  <p id="modelNote" class="viewer-note" hidden>The power-board export is missing several source component models. The original render remains available.</p>
+</dialog>
+<script>
+// ── Paw cursor ── trails the mouse. laggy by design, not by accident.
+const cursor = document.getElementById('cursor');
+const ring   = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+const cursorMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let cursorFrame;
+function animCursor() {
+  cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+  rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+  cursorFrame = requestAnimationFrame(animCursor);
+}
+function updateCursorMotion() {
+  cancelAnimationFrame(cursorFrame);
+  if (!cursorMotion.matches && matchMedia('(pointer: fine)').matches) animCursor();
+}
+cursorMotion.addEventListener('change', updateCursorMotion);
+updateCursorMotion();
+document.querySelectorAll('a, button').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.transform = 'translate(-50%,-50%) scale(1.4) rotate(-15deg)';
+    ring.style.opacity = '0';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+    ring.style.opacity = '0.2';
+  });
+});
+
+// ── Readout data per channel ── the numbers are made up. the projects are not.
+const READOUTS = {
+  1: [
+    { label:'FREQ',    val:'1.0 kHz',  sub:'coffee input' },
+    { label:'V RMS',   val:'3.3 V',    sub:'STM32 logic' },
+    { label:'PERIOD',  val:'∞',        sub:'cat naps' },
+    { label:'STATUS',  val:'OPEN',     sub:'internships', hi: true },
+  ],
+  2: [
+    { label:'SIGNALS', val:'6',        sub:'total projects' },
+    { label:'PEAK',    val:'Capstone', sub:'in progress' },
+    { label:'TRIGGER', val:'STM32',    sub:'rising edge' },
+    { label:'MODE',    val:'CONT',     sub:'continuous' },
+  ],
+  3: [
+    { label:'SPAN',    val:'2022–26',  sub:'4yr window' },
+    { label:'EVENTS',  val:'4',        sub:'logged entries' },
+    { label:'ΔTIME',   val:'4 yr',     sub:'elapsed' },
+    { label:'TREND',   val:'↑',        sub:'trajectory' },
+  ],
+  4: [
+    { label:'PROTOCOLS', val:'6',      sub:'UART SPI USB I2C PWM BLE' },
+    { label:'LANGUAGES', val:'4',      sub:'C C++ Python Java' },
+    { label:'TOOLS',     val:'KiCad',  sub:'EDA · fabrication · simulation' },
+    { label:'V RANGE',   val:'3.3/5V', sub:'logic levels' },
+  ],
+};
+
+// ── Channel indicator text ──
+const IND_TEXT = ['','CH1 ABOUT','CH2 PROJECTS','CH3 EXPERIENCE','CH4 TOOLKIT'];
+
+// ── Channel switching ── fade out, update, fade in. the oscilloscope bit.
+let currentCh = 1;
+const channelNames = ['','about','projects','experience','toolkit'];
+function switchChannel(n, updateUrl = true) {
+  if (!document.getElementById('ch' + n)) {
+    window.location.href = 'index.html#' + channelNames[n];
+    return;
+  }
+  currentCh = n;
+  document.querySelectorAll('.ch-content').forEach(panel => {
+    const active = panel.id === 'ch' + n;
+    panel.classList.toggle('active', active);
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-label', channelNames[+panel.id.slice(2)]);
+  });
+  document.querySelectorAll('.ch-btn, .mobile-tab').forEach(btn => {
+    const active = +btn.dataset.ch === n;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', String(active));
+    btn.setAttribute('aria-controls', 'ch' + btn.dataset.ch);
+    btn.tabIndex = active ? 0 : -1;
+  });
+  document.querySelectorAll('[data-ch-ind]').forEach(ind => {
+    const i = +ind.dataset.chInd;
+    ind.classList.toggle('active', i === n);
+    ind.textContent = (i === n ? '▶ ' : '· ') + IND_TEXT[i];
+  });
+  READOUTS[n].forEach((rd, i) => {
+    document.getElementById('r' + (i+1)).textContent = rd.val;
+    document.getElementById('r' + (i+1) + 's').textContent = rd.sub;
+    document.querySelectorAll('.r-label')[i].textContent = rd.label;
+  });
+  if (updateUrl) window.location.hash = channelNames[n];
+}
+function syncChannel() {
+  if (document.body.classList.contains('case-study')) return;
+  const name = location.hash.slice(1);
+  const channel = name === 'capstone' ? 2 : channelNames.indexOf(name);
+  if (channel > 0 || !name) switchChannel(channel > 0 ? channel : 1, false);
+}
+window.addEventListener('hashchange', syncChannel);
+syncChannel();
+document.querySelectorAll('.ctrl-sect:has(.ch-btn), .mobile-tabs').forEach(group => {
+  if (document.body.classList.contains('case-study')) {
+    group.setAttribute('role', 'navigation');
+    group.setAttribute('aria-label', 'Portfolio sections');
+    return;
+  }
+  group.setAttribute('role', 'tablist');
+  group.setAttribute('aria-label', 'Portfolio sections');
+  group.addEventListener('keydown', e => {
+    if (!['ArrowRight','ArrowLeft','ArrowDown','ArrowUp','Home','End'].includes(e.key)) return;
+    e.preventDefault();
+    let n = e.key === 'Home' ? 1 : e.key === 'End' ? 4 : ((currentCh - 1 + (['ArrowRight','ArrowDown'].includes(e.key) ? 1 : 3)) % 4) + 1;
+    switchChannel(n);
+    group.querySelector('[data-ch="' + n + '"]').focus();
+  });
+});
+
+// Wire up desktop channel buttons
+document.querySelectorAll('.ch-btn').forEach(btn => {
+  btn.addEventListener('click', () => { location.href = 'index.html#' + channelNames[+btn.dataset.ch]; });
+});
+
+// Wire up mobile tab buttons
+document.querySelectorAll('.mobile-tab').forEach(tab => {
+  tab.addEventListener('click', () => switchChannel(+tab.dataset.ch));
+});
+
+// Animate CH1 waveform on load
+window.addEventListener('load', () => {
+  const wave = document.getElementById('wave1');
+  if (wave) {
+    wave.classList.add('drawing');
+    wave.addEventListener('animationend', () => {
+      wave.style.strokeDashoffset = '0';
+    }, { once: true });
+  }
+});
+
+// ── PROBE overlay ── contact section. opens on the hexagon. closes on escape.
+const probeOverlay  = document.getElementById('probeOverlay');
+const probeBtn      = document.getElementById('probeBtn');
+const probeClose    = document.getElementById('probeClose');
+const mobileProbBtn = document.getElementById('mobileProbBtn');
+
+let lastFocus;
+function openProbe() {
+  lastFocus = document.activeElement;
+  probeOverlay.showModal();
+  probeOverlay.classList.add('open');
+  probeOverlay.querySelector('a').focus();
+}
+function closeProbe() {
+  probeOverlay.classList.remove('open');
+  probeOverlay.close();
+  if (lastFocus) lastFocus.focus();
+}
+probeOverlay.addEventListener('cancel', e => { e.preventDefault(); closeProbe(); });
+probeOverlay.addEventListener('keydown', e => {
+  if (e.key !== 'Tab') return;
+  const items = [...probeOverlay.querySelectorAll('a, button')];
+  const first = items[0], last = items[items.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
+
+probeBtn.addEventListener('click', openProbe);
+probeClose.addEventListener('click', closeProbe);
+if (mobileProbBtn) mobileProbBtn.addEventListener('click', openProbe);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && probeOverlay.open) { e.preventDefault(); closeProbe(); } });
+
+const duty = document.getElementById('pwmDuty');
+function drawPWM() {
+  const value = Number(duty.value), period = 35, high = period * value / 100;
+  let d = 'M0 34';
+  for (let x = 0; x < 140; x += period) {
+    if (value > 0) d += ` L${x} 10 L${x+high} 10`;
+    if (value < 100) d += ` L${x+high} 34 L${x+period} 34`;
+  }
+  document.getElementById('pwmWave').setAttribute('d', d);
+  document.getElementById('pwmOutput').textContent = value + '% duty cycle';
+  duty.setAttribute('aria-valuetext', value + '% duty cycle');
+}
+duty.addEventListener('input', drawPWM);
+drawPWM();
+const imageDialog = document.getElementById('imageDialog');
+const modelStage = document.getElementById('modelStage');
+const modelStatus = document.getElementById('modelStatus');
+const boardTitles = { brain: 'Controller (brain)', power: 'Power distribution', light: 'LED lighting', pump: 'Pump driver' };
+let viewerImport;
+let activeModel;
+let activeBoard;
+let activeImage;
+let viewerTrigger;
+let viewingRender = false;
+let viewerRequest = 0;
+function loadViewer() {
+  if (!viewerImport) viewerImport = import('./assets/capstone/model-viewer.min.js').catch(error => { viewerImport = null; throw error; });
+  return viewerImport;
+}
+function showRender() {
+  viewingRender = true;
+  modelStage.replaceChildren();
+  const img = new Image();
+  img.src = activeImage.src;
+  img.alt = activeImage.alt;
+  modelStage.append(img);
+  modelStatus.textContent = 'Original KiCad render';
+  document.getElementById('showBoardRender').textContent = 'Explore in 3D';
+  document.getElementById('resetBoardView').disabled = true;
+  document.getElementById('flipBoardView').disabled = true;
+  document.querySelectorAll('[data-view]').forEach(button => { button.disabled = true; });
+}
+async function showModel() {
+  viewingRender = false;
+  const request = ++viewerRequest;
+  modelStatus.textContent = 'Loading 3D board…';
+  document.getElementById('showBoardRender').textContent = 'View original render';
+  document.getElementById('resetBoardView').disabled = true;
+  document.getElementById('flipBoardView').disabled = true;
+  document.querySelectorAll('[data-view]').forEach(button => { button.disabled = true; });
+  modelStage.replaceChildren();
+  try {
+    const probe = document.createElement('canvas');
+    const context = probe.getContext('webgl2');
+    if (!context) throw new Error('WebGL 2 is unavailable');
+    context.getExtension('WEBGL_lose_context')?.loseContext();
+    await loadViewer();
+    if (request !== viewerRequest || !imageDialog.open || viewingRender) return;
+    const model = document.createElement('model-viewer');
+    activeModel = model;
+    model.setAttribute('alt', 'Interactive 3D KiCad model of the ' + boardTitles[activeBoard] + ' board');
+    model.setAttribute('camera-controls', '');
+    model.setAttribute('touch-action', 'none');
+    model.setAttribute('interaction-prompt', 'none');
+    model.setAttribute('camera-orbit', '5deg 18deg 95%');
+    model.setAttribute('min-camera-orbit', 'auto 0deg auto');
+    model.setAttribute('max-camera-orbit', 'auto 180deg auto');
+    model.setAttribute('shadow-intensity', '0');
+    model.setAttribute('tone-mapping', 'neutral');
+    model.setAttribute('environment-image', 'legacy');
+    model.setAttribute('exposure', '0.65');
+    model.setAttribute('loading', 'eager');
+    model.setAttribute('src', 'assets/capstone/models/' + activeBoard + '.glb?v=visual-4');
+    model.addEventListener('load', () => {
+      if (request !== viewerRequest) return;
+      modelStatus.textContent = '3D board ready. Rotate and zoom to explore.';
+      document.getElementById('resetBoardView').disabled = false;
+      document.getElementById('flipBoardView').disabled = false;
+      document.querySelectorAll('[data-view]').forEach(button => { button.disabled = false; });
+      selectView('angled');
+    });
+    model.addEventListener('camera-change', event => {
+      if (event.detail.source === 'user-interaction') document.querySelectorAll('[data-view]').forEach(button => button.setAttribute('aria-pressed', 'false'));
+    });
+    model.addEventListener('error', () => {
+      if (request !== viewerRequest) return;
+      showRender();
+      modelStatus.textContent = '3D could not load. Showing the original render instead.';
+    });
+    modelStage.append(model);
+    window.setTimeout(() => {
+      if (request === viewerRequest && imageDialog.open && !viewingRender && !model.loaded) {
+        showRender();
+        modelStatus.textContent = '3D is taking too long to load. Showing the original render. Select Explore in 3D to retry.';
+      }
+    }, 30000);
+  } catch {
+    if (request !== viewerRequest || !imageDialog.open) return;
+    showRender();
+    modelStatus.textContent = '3D is unavailable. Showing the original render instead.';
+  }
+}
+document.querySelectorAll('.board-zoom').forEach(link => link.addEventListener('click', e => {
+  if (!window.HTMLDialogElement || !window.customElements) return;
+  e.preventDefault();
+  viewerTrigger = link;
+  activeBoard = link.dataset.board;
+  activeImage = link.querySelector('img');
+  document.getElementById('boardViewerTitle').textContent = boardTitles[activeBoard] + ' · 3D explorer';
+  document.getElementById('modelNote').hidden = activeBoard !== 'power';
+  imageDialog.showModal();
+  showModel();
+}));
+document.getElementById('closeBoardViewer').addEventListener('click', () => imageDialog.close());
+imageDialog.addEventListener('keydown', event => {
+  if (event.key === 'Escape') { event.preventDefault(); imageDialog.close(); }
+});
+imageDialog.addEventListener('click', e => { if (e.target === imageDialog) imageDialog.close(); });
+imageDialog.addEventListener('close', () => {
+  if (imageDialog.open) return;
+  viewerRequest++; modelStage.replaceChildren(); activeModel = null;
+  viewerTrigger?.focus({ preventScroll: true });
+});
+document.getElementById('showBoardRender').addEventListener('click', () => {
+  if (viewingRender) showModel(); else { viewerRequest++; showRender(); }
+});
+const viewAngles = { top: '0deg 0deg 95%', bottom: '0deg 180deg 95%', angled: '5deg 18deg 95%' };
+function selectView(view) {
+  if (!activeModel || viewingRender) return;
+  activeModel.cameraTarget = 'auto auto auto';
+  activeModel.cameraOrbit = viewAngles[view];
+  activeModel.fieldOfView = 'auto';
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) activeModel.jumpCameraToGoal();
+  document.querySelectorAll('[data-view]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.view === view)));
+}
+document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => selectView(button.dataset.view)));
+document.getElementById('resetBoardView').addEventListener('click', () => selectView('angled'));
+document.getElementById('flipBoardView').addEventListener('click', () => {
+  if (!activeModel || viewingRender) return;
+  selectView(activeModel.getCameraOrbit().phi > Math.PI / 2 ? 'top' : 'bottom');
+});
+</script>
+</body>
+</html>

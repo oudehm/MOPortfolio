@@ -11,7 +11,7 @@ built with
 - hosted on GitHub Pages
 
 projects:
-- Automated Hydroponic Greenhouse , senior capstone, Spring to Fall 2026. Four custom KiCad boards for an STM32H753 system, plus lighting firmware and duty-cycle profiles for 14 crops. Redesigned lighting board fabricated. Assembly, testing, and current/thermal validation are next. https://github.com/oudehm/seniorDesignPCB
+- Automated Hydroponic Greenhouse , senior capstone, Spring to Fall 2026. Four custom KiCad boards for an STM32H753 system, plus lighting firmware and duty-cycle profiles for 14 crops. All four boards fabricated. Assembly, testing, and current/thermal validation are next. https://github.com/oudehm/seniorDesignPCB
 - Wearable Glucose Monitor , BLE bracelet on ESP32-S3 that reads live data from a Dexcom G7 CGM via J-PAKE auth (yes it actually works)
 - Bluetooth RC Car , STM32L432KC with UART command parsing and PWM differential drive
 - Mandelbrot Visualizer & Particle Sim , C++ graphics and physics sim, made because it looked cool
@@ -28,4 +28,4 @@ Capstone images
 - Photo placeholder: add the assembled, hand-soldered EasyEDA lighting board. Add the KiCad revision after assembly and label both revisions.
 - Bench placeholder: add the test setup and a scope or logic analyzer screenshot after testing, with measurements and test conditions.
 
-Preview locally with `python3 -m http.server 8000`, then open http://localhost:8000. Select Projects and expand the capstone details. Review at desktop and mobile widths before deployment.
+Preview locally with `python3 -m http.server 8000`, then open http://localhost:8000. Select Projects and open the greenhouse case study (capstone.html). Review at desktop and mobile widths before deployment.
