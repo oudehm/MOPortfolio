@@ -591,7 +591,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
         <div class="ch1-tagline">Senior CPE · CSU Sacramento · Graduating Fall 2026 · Open to Internships</div>
 
         <div class="ch1-bio">
-          I'm a senior Computer Engineering student at Sacramento State. For our <strong>Automated Hydroponic Greenhouse</strong> capstone, I designed four custom boards in KiCad around an STM32H753. My work covers schematic capture, component selection, layout, documentation, and lighting firmware in embedded C/C++. I taught myself KiCad over the summer, even though it felt out of my scope at first. All four boards are fabricated. <strong>Assembly, testing, and hardware validation are next.</strong>
+          I'm a senior Computer Engineering student at Sacramento State. For our <strong>Automated Hydroponic Greenhouse</strong> capstone, I designed four custom boards in KiCad around an STM32H753. My work covers schematic capture, component selection, layout, documentation, and lighting firmware in embedded C/C++. I taught myself KiCad over the summer, even though it felt out of my scope at first. All four boards are fabricated and in bring-up testing. <strong>The USB-C port doesn't connect yet, so we're loading firmware over ST-Link while I debug it.</strong>
         </div>
 
         <div class="ch1-tags">
@@ -602,7 +602,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
           <span class="ch1-tag">C / C++</span>
           <span class="ch1-tag">KiCad</span>
           <span class="ch1-tag">EasyEDA</span>
-          <span class="ch1-tag">mbedTLS</span>
           <span class="ch1-tag">Cybersecurity</span>
           <span class="ch1-tag">Girls Who Code</span>
         </div>
@@ -627,28 +626,14 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
             <div class="sig-body">
               <div class="sig-meta">Senior capstone · Spring to Fall 2026 · In progress</div>
               <div class="sig-title">Automated Hydroponic Greenhouse</div>
-              <div class="sig-desc">Team project at Sacramento State built around an STM32H753 and four custom boards. I designed all four in KiCad and wrote the lighting firmware. All four boards are fabricated and awaiting assembly and testing.</div>
+              <div class="sig-desc">Team project at Sacramento State built around an STM32H753 and four custom boards. I designed all four in KiCad and wrote the lighting firmware. All four boards are fabricated and in bring-up testing; firmware loads over ST-Link while the USB-C port is debugged.</div>
               <div class="sig-tags">
                 <span class="sig-tag">STM32</span><span class="sig-tag">PWM</span>
-                <span class="sig-tag">KiCad</span><span class="sig-tag">LTspice</span><span class="sig-tag">EasyEDA</span><span class="sig-tag">JLCPCB</span><span class="sig-tag">C</span>
+                <span class="sig-tag">KiCad</span><span class="sig-tag">EasyEDA</span><span class="sig-tag">JLCPCB</span><span class="sig-tag">C</span>
               </div>
               <a class="capstone-cta" href="capstone.html">Explore the greenhouse case study →<span>System architecture · four boards · firmware · design process</span></a>
             </div>
             <a href="https://github.com/oudehm/seniorDesignPCB" class="sig-link" target="_blank" rel="noopener noreferrer" aria-label="Capstone GitHub repository">GH →</a>
-          </div>
-
-          <div class="signal-event featured">
-            <div class="sig-marker"><div class="sig-dot"></div><div class="sig-line"></div></div>
-            <div class="sig-body">
-              <div class="sig-meta">Research · In Progress</div>
-              <div class="sig-title">Wearable Glucose Monitor</div>
-              <div class="sig-desc">XIAO ESP32-S3 bracelet that pairs with a Dexcom G7, implements J-PAKE from scratch via mbedTLS, reads live glucose values on-device. No companion app, no cloud.</div>
-              <div class="sig-tags">
-                <span class="sig-tag">ESP32</span><span class="sig-tag">BLE</span>
-                <span class="sig-tag">J-PAKE</span><span class="sig-tag">mbedTLS</span><span class="sig-tag">C++</span>
-              </div>
-            </div>
-            <a href="https://github.com/oudehm" class="sig-link" target="_blank" rel="noopener">GH →</a>
           </div>
 
           <div class="signal-event">
@@ -662,7 +647,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
                 <span class="sig-tag">PWM</span><span class="sig-tag">C</span>
               </div>
             </div>
-            <a href="https://github.com/oudehm" class="sig-link" target="_blank" rel="noopener">GH →</a>
+            <a href="https://github.com/oudehm/BluetoothRCCar" class="sig-link" target="_blank" rel="noopener" aria-label="BluetoothRCCar repository">GH →</a>
           </div>
 
           <div class="signal-event">
@@ -675,7 +660,10 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
                 <span class="sig-tag">C++</span><span class="sig-tag">Graphics</span><span class="sig-tag">Physics Sim</span>
               </div>
             </div>
-            <a href="https://github.com/oudehm" class="sig-link" target="_blank" rel="noopener">GH →</a>
+            <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;flex-shrink:0;">
+              <a href="https://github.com/oudehm/MandelbrotSet" class="sig-link" target="_blank" rel="noopener">GH · MANDELBROT →</a>
+              <a href="https://github.com/oudehm/Particles" class="sig-link" target="_blank" rel="noopener">GH · PARTICLES →</a>
+            </div>
           </div>
 
           <div class="signal-event">
@@ -731,7 +719,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
               <div class="log-date">2024. Present</div>
               <div class="log-role">B.S. Computer Engineering</div>
               <div class="log-place">CSU Sacramento</div>
-              <div class="log-desc">Embedded systems design, digital logic, hardware-software integration. Senior capstone: four custom KiCad boards for an STM32H753 greenhouse system, plus lighting firmware. Assembly, testing, and validation are in progress. Expected <strong>Fall 2026</strong>.</div>
+              <div class="log-desc">Embedded systems design, digital logic, hardware-software integration. Senior capstone: four custom KiCad boards for an STM32H753 greenhouse system, plus lighting firmware. Bring-up testing and validation are in progress. Expected <strong>Fall 2026</strong>.</div>
               <div class="log-badges">
                 <span class="log-badge">Embedded Systems</span>
                 <span class="log-badge">Digital Design</span>
@@ -805,7 +793,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
             <div class="spec-row"><span class="spec-key">MCU</span><span class="spec-val">STM32 L432KC, H753ZIT6</span></div>
             <div class="spec-row"><span class="spec-key">MCU</span><span class="spec-val">ESP32, XIAO ESP32-S3</span></div>
             <div class="spec-row"><span class="spec-key">Protocols</span><span class="spec-val">UART · SPI · USB · I2C · PWM</span></div>
-            <div class="spec-row"><span class="spec-key">Wireless</span><span class="spec-val">BLE · mbedTLS · J-PAKE</span></div>
+            <div class="spec-row"><span class="spec-key">Wireless</span><span class="spec-val">BLE</span></div>
             <div class="spec-row"><span class="spec-key">RTOS</span><span class="spec-val">FreeRTOS concepts</span></div>
           </div>
 
@@ -875,7 +863,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
         <div class="probe-overlay-title">⬡ PROBE CONNECTION ESTABLISHED</div>
         <div class="probe-name">Mariam Oudeh</div>
         <div class="probe-links">
-          <a href="mailto:m9.oudeh@gmail.com" class="probe-link">
+          <a href="mailto:m3oudeh@gmail.com" class="probe-link">
             <span>Email</span><span class="probe-link-arrow">→</span>
           </a>
           <a href="https://www.linkedin.com/in/mariam-oudeh/" class="probe-link" target="_blank" rel="noopener noreferrer">

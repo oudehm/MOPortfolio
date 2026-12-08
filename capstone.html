@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hydroponic Greenhouse | Mariam Oudeh</title>
-<meta name="description" content="Mariam Oudeh, Computer Engineering senior at Sacramento State. Four custom KiCad boards, STM32H753 greenhouse control, and embedded lighting firmware. All four capstone boards are fabricated and awaiting assembly and testing. Hardware validation is pending.">
+<meta name="description" content="Mariam Oudeh, Computer Engineering senior at Sacramento State. Four custom KiCad boards, STM32H753 greenhouse control, and embedded lighting firmware. All four capstone boards are fabricated and in bring-up testing; firmware loads over ST-Link while the USB-C port is being debugged.">
 <meta property="og:title" content="Automated Hydroponic Greenhouse | Mariam Oudeh">
-<meta property="og:description" content="Mariam Oudeh, Computer Engineering senior at Sacramento State. Four custom KiCad boards, STM32H753 greenhouse control, and embedded lighting firmware. All four capstone boards are fabricated and awaiting assembly and testing. Hardware validation is pending.">
+<meta property="og:description" content="Mariam Oudeh, Computer Engineering senior at Sacramento State. Four custom KiCad boards, STM32H753 greenhouse control, and embedded lighting firmware. All four capstone boards are fabricated and in bring-up testing; firmware loads over ST-Link while the USB-C port is being debugged.">
 <meta property="og:type" content="website">
 <link rel="canonical" href="https://mariamoudeh.dev/capstone.html">
 <meta property="og:url" content="https://mariamoudeh.dev/capstone.html">
@@ -745,29 +745,38 @@ a:focus-visible,button:focus-visible,input:focus-visible { outline:2px solid var
         <a href="index.html#projects">← Back to projects</a>
         <div class="ch-section-label">Senior capstone · Sacramento State · Spring to Fall 2026</div>
         <h1 class="case-title">Automated Hydroponic Greenhouse</h1>
-        <p class="sig-desc">A team project built around an STM32H753 and four custom boards. I designed the boards and wrote the lighting firmware. All four boards have been fabricated and are awaiting assembly and testing. Hardware current and thermal validation is pending.</p>
+        <p class="sig-desc">A team project built around an STM32H753 and four custom boards. I designed the boards and wrote the lighting firmware. All four boards are fabricated and in bring-up testing. The USB-C port does not connect yet, so we load firmware through an ST-Link debugger over SWD. Measured results are still to come.</p>
         <div class="case-facts" aria-label="Project at a glance">
           <div><strong>My role</strong><span>PCB design + lighting firmware</span></div>
           <div><strong>Scope</strong><span>4 custom boards · 14 crop profiles</span></div>
-          <div><strong>Current milestone</strong><span>All boards fabricated · assembly next</span></div>
+          <div><strong>Current milestone</strong><span>Fabricated · bring-up testing</span></div>
         </div>
-        <nav class="board-selectors" aria-label="Case study sections"><a href="#overview">Overview</a><a href="#architecture">System</a><a href="#boards">Boards</a><a href="#firmware">Firmware</a><a href="#design-process">Process</a><a href="#validation">Validation</a></nav>
+        <nav class="board-selectors" aria-label="Case study sections"><a href="#overview">Problem</a><a href="#architecture">System</a><a href="#boards">Boards</a><a href="#design-review">Tradeoffs</a><a href="#firmware">Firmware</a><a href="#design-process">Debugging</a><a href="#validation">Verification</a></nav>
         <div class="capstone-copy">
           <section class="case-section" id="overview">
-            <h2>01 / Bringing greenhouse control onto custom hardware</h2>
-            <p>The Automated Hydroponic Greenhouse is our senior capstone at Sacramento State. The system brings sensing, lighting, pump control, and a display together around an STM32H753 microcontroller.</p>
-            <p>My contribution spans schematic capture, component selection, PCB layout, and documentation for four boards, along with embedded C/C++ lighting firmware. The pump board builds on a teammate’s breadboard prototype; my work translated that circuit into a PCB.</p>
-            <p>The engineering work connects two scales: low-voltage sensing and control at the microcontroller, and the hardware that switches the greenhouse’s lights and pumps.</p>
+            <h2>01 / The problem, and what I own</h2>
+            <p>Our senior capstone is an automated hydroponic greenhouse. One controller has to read sensors, show status on a display, dim four LED channels with PWM, dose five liquid nutrient and pH pumps, run fans and a cooler, and stay alive on a single 12 V supply. Our goal was to move that from breadboard prototypes onto custom boards.</p>
+            <p>The hard part is that the boards have to work together: 3.3 V logic on the controller has to switch 12 V loads correctly, and the power board has to keep the rails clean while those loads switch. I designed all four boards and wrote the lighting firmware.</p>
+            <div class="decision-grid">
+              <div><h3>What I built</h3><p>Schematics, component selection, PCB layout, design rules, ERC/DRC and documentation for the controller, power, lighting and pump boards. Lighting firmware in C/C++ and the crop duty-cycle profiles.</p></div>
+              <div><h3>What I did not build</h3><p>The pump circuit started as a teammate's breadboard prototype, and I translated it into a PCB. Teammates worked on other parts of the system. Symbols and footprints come from KiCad's standard libraries except the custom parts in the repo.</p></div>
+            </div>
           </section>
           <section class="case-section" id="architecture">
-            <h2>02 / Four boards, distinct responsibilities</h2>
-            <p>The controller connects the system’s inputs and outputs. Power distribution provides regulated rails and protection, while dedicated driver boards handle lighting and pump loads.</p>
+            <h2>02 / Architecture: four boards, one 12 V bus</h2>
+            <p>A 12 V input feeds the power board, which fuses it into separate branches and generates 5 V and 3.3 V. The controller sends logic-level PWM and enable signals; the lighting and pump boards turn those into switched 12 V loads.</p>
             <div class="system-map" aria-label="Functional system overview">
-              <div><span>POWER</span><strong>Power distribution</strong><p>3.3 V and 5 V rails · input protection · branch fusing</p></div>
-              <div><span>CONTROL</span><strong>STM32H753 controller</strong><p>Sensor inputs · display connection · PWM and pump outputs</p></div>
-              <div><span>OUTPUT</span><strong>Lighting + pump drivers</strong><p>Four LED channels · dedicated pump switching circuitry</p></div>
+              <div><span>POWER</span><strong>Power distribution</strong><p>12 V in → SMBJ15A TVS → several fused branches · two TPS54302 buck converters (3.3 V, 5 V) · switched cooler channel</p></div>
+              <div><span>CONTROL</span><strong>STM32H753 controller</strong><p>8 MHz HSE + 32.768 kHz LSE · USB-C · SWD + UART headers · BOOT and reset · sensors · ILI9341 display · fan and pump connectors</p></div>
+              <div><span>OUTPUT</span><strong>Lighting + pump drivers</strong><p>Light: four AO3400A low-side channels · Pump: five TC4420 gate drivers into CSD18540Q5B MOSFETs with flyback diodes</p></div>
             </div>
-            <p class="case-note">Functional overview of the board responsibilities; the PCB repository contains the detailed electrical connections.</p>
+            <p>Why I split it into four boards instead of one:</p>
+            <ul>
+              <li><strong>Isolation of failure and noise.</strong> Switching pump coils and LED current stay off the board that carries the MCU, its crystals and the analog sensor inputs.</li>
+              <li><strong>Independent revisions.</strong> The lighting and pump boards were respun (rev B) while the controller kept routing, without redoing everything.</li>
+              <li><strong>Cabled connections.</strong> The boards connect by cable, and I standardized the cable connectors on Molex Micro-Fit 3.0.</li>
+            </ul>
+            <p class="case-note">The cost of the split is more connectors, and each connector is a place where a pinout mistake can hide. That is one reason bring-up testing matters.</p>
           </section>
           <section class="case-section" aria-labelledby="boards">
             <h2 id="boards">03 / Inside the boards</h2>
@@ -776,63 +785,90 @@ a:focus-visible,button:focus-visible,input:focus-visible { outline:2px solid var
                   <div class="board-grid">
                     <figure id="board-brain">
                       <a class="board-zoom" href="assets/capstone/brain-pcb.png" data-board="brain" aria-label="Explore the brain board in 3D"><img src="assets/capstone/brain-pcb.png" alt="KiCad 3D render of the controller board with a central microcontroller and connectors around its edges" width="1313" height="768" loading="lazy" decoding="async"></a>
-                      <figcaption><strong>Controller (brain)</strong><br>4 layers, about 95.5 × 91 mm. USB D+/D- routing, SWD/UART debug headers, analog sensor filtering, DS18B20 temperature probe connections, an ILI9341 display connection, and PWM/pump output connectors.</figcaption>
+                      <figcaption><strong>Controller (brain)</strong><br>4 layers, about 95.5 × 91 mm. STM32H753ZIT6 with VCAP and per-pin decoupling, 8 MHz and 32.768 kHz crystals, USB-C with a USBLC6-2SC6 ESD array, SWD and UART debug headers, DS18B20 probe connections, an ILI9341 display connection, and pump, light, fan and cooler connectors.</figcaption>
                     </figure>
                     <figure id="board-power">
                       <a class="board-zoom" href="assets/capstone/power-pcb.png" data-board="power" aria-label="Explore the power board in 3D"><img src="assets/capstone/power-pcb.png" alt="KiCad 3D render of the power distribution board with regulators, capacitors, fuses, and power connectors" width="1313" height="768" loading="lazy" decoding="async"></a>
-                      <figcaption><strong>Power distribution</strong><br>4 layers, about 100 × 100 mm. Buck regulators for 3.3 V and 5 V rails, TVS input protection, per-branch fusing, and a MOSFET-switched channel with a gate driver. I simulated this circuitry in LTspice before building it.</figcaption>
+                      <figcaption><strong>Power distribution</strong><br>4 layers, about 100 × 100 mm. Two TPS54302 buck converters, an SMBJ15A TVS on the input, per-branch fuses, test points on GND, 12 V, 3.3 V and 5 V, and a cooler channel switched by a UCC27511A gate driver and CSD18540Q5B MOSFET.</figcaption>
                     </figure>
                     <figure id="board-light">
                       <a class="board-zoom" href="assets/capstone/light-pcb.png" data-board="light" aria-label="Explore the light board in 3D"><img src="assets/capstone/light-pcb.png" alt="KiCad 3D render of the redesigned LED lighting board with PWM input and LED output connectors" width="1313" height="768" loading="lazy" decoding="async"></a>
-                      <figcaption><strong>LED lighting</strong><br>2 layers, about 58 × 68 mm. Four PWM-controlled FQP30N06L MOSFET channels for 440 nm blue, 660 nm red, 850 nm near-infrared, and full-spectrum white LEDs.</figcaption>
+                      <figcaption><strong>LED lighting (rev B)</strong><br>2 layers, about 58 × 68 mm. Four PWM-driven AO3400A low-side MOSFET channels for blue, red/near-infrared and white LEDs, with a protected 12 V input (2 A fast fuse, AO3401A P-channel MOSFET, BZT52C8V2 zener).</figcaption>
                     </figure>
                     <figure id="board-pump">
                       <a class="board-zoom" href="assets/capstone/pump-pcb.png" data-board="pump" aria-label="Explore the pump board in 3D"><img src="assets/capstone/pump-pcb.png" alt="KiCad 3D render of the pump driver board with five repeated driver circuits and pump connectors" width="1313" height="768" loading="lazy" decoding="async"></a>
-                      <figcaption><strong>Pump driver</strong><br>2 layers, about 138 × 85 mm. I laid out this board from a teammate's breadboard prototype.</figcaption>
+                      <figcaption><strong>Pump driver (rev B)</strong><br>2 layers, about 138 × 85 mm. Five identical channels (Micro, Grow, Bloom, pH up, pH down), each a TC4420 gate driver, a CSD18540Q5B MOSFET and a 1N4001 flyback diode. Laid out from a teammate's breadboard prototype.</figcaption>
                     </figure>
                   </div>
           </section>
-          <section class="case-section" id="firmware">
-            <h2>04 / Turning crop research into lighting profiles</h2>
-            <p>I researched lighting schedules for 14 crops and translated them into blue, red, and near-infrared duty-cycle profiles across four growth stages. The firmware expresses those profiles as control settings for the lighting hardware.</p>
-            <div class="profile-flow"><span>Crop selection</span><span>Growth stage</span><span>Channel duty cycles</span><span>PWM lighting outputs</span></div>
-            <p>The board provides four independently switched channels: 440 nm blue, 660 nm red, 850 nm near-infrared, and full-spectrum white. The crop-profile research covers the blue, red, and near-infrared channels.</p>
-            <p class="case-note">The PWM control in the side panel illustrates duty cycle. It is an educational waveform, not a live measurement from the greenhouse.</p>
-            <p>Next, the assembled hardware and firmware need to be tested together. Profile implementation is complete work to show here; measured lighting behavior and plant-growth results are still to come.</p>
-          </section>
-          <section class="case-section" id="design-process">
-            <h2>05 / From a first board to a four-board system</h2>
-            <ol class="case-timeline">
-              <li><strong>First lighting revision · Spring 2026</strong><p>I designed the original lighting board in EasyEDA, had it fabricated through JLCPCB, and soldered it by hand. Our senior design showcase took place in May 2026.</p></li>
-              <li><strong>Learning KiCad · Summer 2026</strong><p>I taught myself KiCad and used it to redesign the lighting board. That work expanded into the controller, power distribution, and pump driver boards.</p></li>
-              <li><strong>Design review and fabrication</strong><p>I ran ERC and DRC during review, used fabrication-oriented design rules, and documented the boards. All four boards are now fabricated.</p></li>
-              <li><strong>Next milestone · Assembly and testing</strong><p>The next step is to assemble the boards and validate the electrical behavior before evaluating the integrated system.</p></li>
-            </ol>
-          </section>
           <section class="case-section" id="design-review">
-            <h2>06 / Design decisions that need bench evidence</h2>
+            <h2>04 / Design decisions and tradeoffs</h2>
             <div class="decision-grid">
-              <div><h3>Power and switched loads</h3><p>I used wider traces and copper pours for power paths. On the pump board, a dedicated power net class uses 1.2 mm tracks and 0.25 mm clearance. Current and temperature measurements are still needed to validate the physical hardware.</p></div>
-              <div><h3>Protection and regulation</h3><p>The power board includes buck regulators, TVS input protection, and per-branch fusing. I simulated its circuitry in LTspice before building it; the assembled board still needs electrical validation.</p></div>
-              <div><h3>Access for bring-up</h3><p>The controller includes SWD and UART debug headers, alongside USB routing and sensor connections. These interfaces provide access for programming and investigating behavior during bring-up.</p></div>
-              <div><h3>From prototype to layout</h3><p>The pump driver began as a teammate’s breadboard circuit. Turning it into a board brought connector placement, routing, and power-path rules into the implementation.</p></div>
+              <div><h3>Buck converters, not linear regulators</h3><p>Dropping 12 V to 3.3 V or 5 V with a linear regulator turns the whole difference into heat, which matters inside an enclosure. I used two TPS54302 buck converters instead. Their feedback dividers (100 kΩ / 22.1 kΩ and 100 kΩ / 13.5 kΩ, 0.1% parts) work out to about 3.3 V and 5.0 V from the 0.596 V reference. The tradeoff is switching noise, so the inductors and input and output capacitors sit close to each converter, and the sensitive analog inputs live on a different board.</p></div>
+              <div><h3>Gate drivers on the pump and cooler channels</h3><p>A 3.3 V GPIO can turn a logic-level MOSFET on, but only slowly through its gate capacitance. I put a TC4420 on each pump channel and a UCC27511A on the cooler channel so edges are fast and the MOSFET spends less time in its linear region. Each pump channel also has a flyback diode, because the pump motor is an inductive load that kicks back when switched off.</p></div>
+              <div><h3>Protection ordering on the 12 V input</h3><p>The 12 V input has an SMBJ15A TVS to clamp voltage spikes, and the loads are split across separate fuses (for example lights, pumps, fans and the aerator) so a fault on one branch is isolated. The fuse ratings are marked provisional in the schematic until I measure real load currents.</p></div>
+              <div><h3>Wider copper where the current is</h3><p>Power paths use wider traces and copper pours; on the pump board a dedicated power net class uses 1.2 mm tracks with 0.25 mm clearance. Design rules follow JLCPCB's capabilities, and the repo's DRC rules encode them. Temperature rise at full load is not yet measured.</p></div>
+              <div><h3>Debug access on the controller</h3><p>The controller has SWD and UART headers and a BOOT button, so firmware can be loaded and debugged without depending on USB. That gave us a working fallback during bring-up (section 06).</p></div>
+              <div><h3>Low-side SOT-23 switches on the light board</h3><p>Rev B uses small AO3400A MOSFETs for the LED switching and adds input protection. Smaller parts are cheaper and easier to assemble by machine; the tradeoff is less thermal margin, so I need to measure LED current and part temperature on the bench.</p></div>
             </div>
           </section>
+          <section class="case-section" id="firmware">
+            <h2>05 / Firmware: turning crop research into lighting profiles</h2>
+            <p>I researched lighting schedules for 14 crops and turned them into blue, red and near-infrared duty-cycle profiles across four growth stages. The firmware takes a crop and a growth stage and sets the PWM duty cycle of each LED channel.</p>
+            <div class="profile-flow"><span>Crop selection</span><span>Growth stage</span><span>Channel duty cycles</span><span>PWM lighting outputs</span></div>
+            <p>The light board has four independently switched channels, including a white one. The research covers the blue, red and near-infrared channels.</p>
+            <p class="case-note">The PWM control in the side panel illustrates duty cycle. It is an educational waveform, not a live measurement from the greenhouse.</p>
+            <p>I have not yet captured measured PWM output or plant-growth results, so this section describes the design and not measured behavior.</p>
+          </section>
+          <section class="case-section" id="design-process">
+            <h2>06 / Bring-up and debugging (in progress)</h2>
+            <p>Testing is still underway, so these are interim findings and not a finished validation report.</p>
+            <h3>Problem: the USB-C port does not connect</h3>
+            <p>The controller's USB-C port was meant to be the programming and debug path. On the assembled board it does not connect to a host computer. I have not yet found the root cause, so I am not going to guess at it here.</p>
+            <h3>Workaround: ST-Link over SWD</h3>
+            <p>Because the controller has an SWD header, we have been uploading firmware with an ST-Link debugger instead. This kept firmware work moving while USB is unresolved, and it shows why a dedicated debug header is worth the board space.</p>
+            <h3>What the USB path contains, and what I will check</h3>
+            <p>The schematic routes USB-C D+/D− through a USBLC6-2SC6 ESD array to the MCU, with 5.1 kΩ pull-downs on both CC pins and a resistor divider that feeds VBUS sense. Checks still to run, starting with the cheapest to rule out:</p>
+            <ol class="case-timeline">
+              <li><strong>VBUS and CC.</strong><p>Meter VBUS and the CC pins with a cable plugged in, to confirm the host sees the 5.1 kΩ pull-downs.</p></li>
+              <li><strong>D+ and D− continuity.</strong><p>Check the data lines from the connector through the ESD array to the MCU pins against the schematic and the footprint pin mapping.</p></li>
+              <li><strong>Firmware clock and USB setup.</strong><p>Rule out the software side by confirming the USB clock configuration, since the same hardware path behaves differently depending on it.</p></li>
+              <li><strong>Record the result.</strong><p>When the cause is found, it goes here with the measurement that proved it and what I would change in the next board revision.</p></li>
+            </ol>
+          </section>
+          <section class="case-section" id="timeline">
+            <h2>07 / History: from one hand-soldered board to four</h2>
+            <ol class="case-timeline">
+              <li><strong>First lighting board · Spring 2026</strong><p>I designed it in EasyEDA, had JLCPCB fabricate it, and soldered it by hand. It was shown at our senior design showcase in May 2026.</p></li>
+              <li><strong>Learning KiCad and the controller · June 2026</strong><p>I taught myself KiCad and drew the controller schematic (power pins, decoupling, VCAP, crystals, reset, boot, SWD, UART, analog sensors, temperature probes) and began placement.</p></li>
+              <li><strong>Controller routing · August 2026</strong><p>Routed the controller with ground pours on the outer layers, stitching vias and signal-integrity fixes, then cleaned up DRC.</p></li>
+              <li><strong>Rev B and the other boards · September 2026</strong><p>Finished routing all four boards: light rev B (SOT-23 switches, protected input), pump rev B (CSD18540 MOSFETs), power board with parts selected, and Micro-Fit connectors on the controller. Light, power and pump passed ERC and DRC clean; the controller's remaining warnings are dangling vias, thin silkscreen text and missing no-connect flags.</p></li>
+              <li><strong>Fabrication and bring-up · now</strong><p>All four boards are fabricated. Testing and bring-up are in progress.</p></li>
+            </ol>
+          </section>
           <section class="case-section" id="validation">
-            <h2>07 / Current results and validation plan</h2>
-            <p>Delivered so far: four custom PCB designs, fabricated boards, lighting firmware, and crop duty-cycle profiles. All four boards are awaiting assembly and testing. Hardware current and thermal validation is pending.</p>
+            <h2>08 / Verification status</h2>
             <div class="validation-table"><table>
-              <caption>Planned checks after assembly</caption>
-              <thead><tr><th scope="col">Area</th><th scope="col">What to verify</th><th scope="col">Evidence to capture</th></tr></thead>
+              <caption>What has been verified, and what has not</caption>
+              <thead><tr><th scope="col">Area</th><th scope="col">Done so far</th><th scope="col">Still to do (evidence to capture)</th></tr></thead>
               <tbody>
-                <tr><th scope="row">Power</th><td>Regulated rails and behavior under load</td><td>Voltage and current readings with load conditions</td></tr>
-                <tr><th scope="row">Lighting</th><td>PWM outputs and response to profile settings</td><td>Scope traces labeled with channel and duty cycle</td></tr>
-                <tr><th scope="row">Pumps</th><td>Driver switching with connected loads</td><td>Switching observations and current measurements</td></tr>
-                <tr><th scope="row">Thermal behavior</th><td>Temperature rise during sustained operation</td><td>Temperatures, ambient conditions, and run duration</td></tr>
-                <tr><th scope="row">Integration</th><td>Boards and firmware operating together</td><td>Documented setup and repeatable test results</td></tr>
+                <tr><th scope="row">Design rules</th><td>ERC and DRC on all four boards; light, power and pump clean, controller with minor warnings listed above</td><td>Re-run after any revision</td></tr>
+                <tr><th scope="row">Power circuit</th><td>Schematic and layout reviewed with ERC and DRC</td><td>Measured rails under load: voltage, current and load conditions</td></tr>
+                <tr><th scope="row">Programming</th><td>Firmware loads over ST-Link and SWD</td><td>USB-C connection: root cause and fix</td></tr>
+                <tr><th scope="row">Lighting</th><td>Duty-cycle profiles written for 14 crops</td><td>Scope traces labeled with channel and duty cycle</td></tr>
+                <tr><th scope="row">Pumps</th><td>Boards fabricated</td><td>Switching with real loads, plus current measurements</td></tr>
+                <tr><th scope="row">Thermal</th><td>None yet</td><td>Temperatures, ambient conditions and run duration</td></tr>
+                <tr><th scope="row">Integration</th><td>None yet</td><td>All boards and firmware running together, repeatably</td></tr>
               </tbody>
             </table></div>
-            <p>This project has taken me from a hand-soldered lighting board to designing a complete set of custom boards. The next phase turns those designs into measured hardware results.</p>
+            <h3>Limitations and what I would improve next</h3>
+            <ul>
+              <li><strong>USB-C is unresolved.</strong> The fix goes into the next revision of the controller.</li>
+              <li><strong>Fuse ratings are provisional</strong> until I measure real branch currents.</li>
+              <li><strong>No measured results yet.</strong> The first priority is scope captures of PWM and rail measurements under load.</li>
+              <li><strong>Some power-board parts have no 3D models</strong> in the renders (the Micro-Fit connectors and fuse). Their footprints are in the design.</li>
+              <li><strong>Test fixtures.</strong> I would add test points to the lighting and pump boards the way I did on the power board, since probing SOT-23 parts directly is awkward.</li>
+            </ul>
           </section>
                 </div><a class="case-link" href="https://github.com/oudehm/seniorDesignPCB" target="_blank" rel="noopener noreferrer">View project on GitHub →</a>
       </article>
@@ -855,8 +891,8 @@ a:focus-visible,button:focus-visible,input:focus-visible { outline:2px solid var
         </div>
         <div class="readout">
           <div class="r-label">STATUS</div>
-          <div class="r-val" id="r4" style="color:var(--p)">NEXT</div>
-          <div class="r-sub" id="r4s">assembly + testing</div>
+          <div class="r-val" id="r4" style="color:var(--p)">TESTING</div>
+          <div class="r-sub" id="r4s">bring-up testing</div>
         </div>
       </div>
 

@@ -1,31 +1,35 @@
-Mariam Oudeh, Portfolio
+# Mariam Oudeh, Portfolio
 
-my little corner of the internet. built from scratch, no frameworks, no drama. vibecoded with claude code.
+Personal portfolio of Mariam Oudeh, a Computer Engineering senior at CSU Sacramento focused on embedded systems and PCB design, with an interest in biomedical devices. Live at https://mariamoudeh.dev.
 
-about:
-personal portfolio for a Computer Engineering senior at CSU Sacramento who works in embedded systems and hardware with a soft spot for biomedical applications and an unhealthy relationship with coffee.
+## Featured project
 
-built with
-- HTML / CSS / JavaScript , no frameworks, no build tools, just vibes
-- Google Fonts (Playfair Display, DM Mono, DM Sans)
-- hosted on GitHub Pages
+**Automated Hydroponic Greenhouse** (senior capstone, Spring to Fall 2026): four custom KiCad boards (controller, power distribution, lighting, pumps) around an STM32H753, plus lighting firmware and crop duty-cycle profiles for 14 crops. The case study is in `capstone.html`. The boards are fabricated and in bring-up testing; the USB-C port does not connect yet, so firmware is loaded over ST-Link and SWD.
 
-projects:
-- Automated Hydroponic Greenhouse , senior capstone, Spring to Fall 2026. Four custom KiCad boards for an STM32H753 system, plus lighting firmware and duty-cycle profiles for 14 crops. All four boards fabricated. Assembly, testing, and current/thermal validation are next. https://github.com/oudehm/seniorDesignPCB
-- Wearable Glucose Monitor , BLE bracelet on ESP32-S3 that reads live data from a Dexcom G7 CGM via J-PAKE auth (yes it actually works)
-- Bluetooth RC Car , STM32L432KC with UART command parsing and PWM differential drive
-- Mandelbrot Visualizer & Particle Sim , C++ graphics and physics sim, made because it looked cool
-- TRIO Digital Records System , built from scratch for TRIO Educational Talent Search at ARC, 150+ students
+- Case study: `capstone.html`
+- PCB repository: https://github.com/oudehm/seniorDesignPCB
 
-find me
-📧 m3oudeh@gmail.com
-💼 linkedin.com/in/mariam-oudeh
-🐙 github.com/oudehm
+## Other projects
 
+- [Bluetooth RC Car](https://github.com/oudehm/BluetoothRCCar): STM32L432KC with UART command parsing and PWM differential drive.
+- [Mandelbrot Visualizer](https://github.com/oudehm/MandelbrotSet) and [Particle Simulation](https://github.com/oudehm/Particles): C++ graphics and physics.
+- [Skystar](https://github.com/oudehm/skystar): site for a handmade upcycled-denim goods business.
+- TRIO Digital Records System: records system built for TRIO Educational Talent Search at American River College, 150+ students.
 
-Capstone images
-- Included: supplied KiCad 3D renders of the controller, power distribution, lighting, and pump boards in assets/capstone/.
-- Photo placeholder: add the assembled, hand-soldered EasyEDA lighting board. Add the KiCad revision after assembly and label both revisions.
-- Bench placeholder: add the test setup and a scope or logic analyzer screenshot after testing, with measurements and test conditions.
+## About this site
 
-Preview locally with `python3 -m http.server 8000`, then open http://localhost:8000. Select Projects and open the greenhouse case study (capstone.html). Review at desktop and mobile widths before deployment.
+Plain HTML, CSS and JavaScript with no frameworks or build step, hosted on GitHub Pages. The 3D board viewer uses `model-viewer` (license in `assets/capstone/`), and the board models are converted with `scripts/convert-board-vrml.mjs`.
+
+To preview locally:
+
+```
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000.
+
+## Contact
+
+- Email: m3oudeh@gmail.com
+- LinkedIn: https://www.linkedin.com/in/mariam-oudeh/
+- GitHub: https://github.com/oudehm
